@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * Chat Payment & Usage prototype: feedback receiver.
  * Paste into Extensions > Apps Script on the "Chat Payment & Usage Prototype Feedback" sheet,
