@@ -1,3 +1,4 @@
 node_modules/
 intro-images/*.png
 intro-images/frames/
+.DS_Store
