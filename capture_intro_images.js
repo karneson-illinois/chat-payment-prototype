@@ -6,7 +6,7 @@ await p.screenshot({path:'intro-images/s1.png'});
 await p.addStyleTag({content:'#proto{visibility:visible!important}'});await p.waitForTimeout(100);
 const bb=await (await p.$('#proto')).boundingBox();
 await p.screenshot({path:'intro-images/s2.png',clip:{x:bb.x-28,y:bb.y-28,width:bb.width+56,height:bb.height+56}});
-await p.click('[data-fb]');await p.waitForTimeout(200);await p.fill('#fbText','The Payment tab is clear. I wasn\'t sure whether my API key would be used for all projects or just one.');await p.fill('#fbName','Alex Rivera');await p.screenshot({path:'intro-images/s4.png'});await p.click('[data-fbclose]');await p.evaluate(()=>{st.fb={open:false};render();});await p.waitForTimeout(150);
+await p.click('[data-fb]');await p.waitForTimeout(200);await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.screenshot({path:'intro-images/s4.png'});await p.click('[data-fbclose]');await p.evaluate(()=>{st.fb={open:false};render();});await p.waitForTimeout(150);
 await p.addStyleTag({content:'#proto{visibility:hidden!important} #fakecur{position:fixed;z-index:999;pointer-events:none;width:22px;height:22px;transform:translate(-3px,-2px)}'});
 await p.evaluate(()=>{const d=document.createElement('div');d.id='fakecur';d.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16.5 21l-2.8 1.3-3.8-6.6L5 20z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';document.body.appendChild(d);});
 let f=0, cx=760, cy=520; const shot=async(n=1)=>{for(let i=0;i<n;i++) await p.screenshot({path:`intro-images/frames/f${String(f++).padStart(3,'0')}.png`});};
