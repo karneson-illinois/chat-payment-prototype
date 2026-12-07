@@ -36,6 +36,10 @@ ffmpeg -y -i s2.png -quality 92 s2.webp
 cd .. && FEEDBACK_URL="$FEEDBACK_URL" python3 build_review.py
 ```
 
+Note: Homebrew's plain `ffmpeg` can't write WebP. Either `brew install ffmpeg-full`, or for a still
+image use `cwebp` (from `brew install webp`): `sips -Z 880 s4.png --out /tmp/s4.png && cwebp -q 84 /tmp/s4.png -o s4.webp`.
+The capture script fills in the feedback form but never sends it.
+
 Check the result in a browser before pushing. The intro images and the `frames/` folder don't need committing
 except the four `.webp` files.
 
