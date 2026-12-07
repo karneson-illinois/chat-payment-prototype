@@ -1,0 +1,1469 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Chat Payment &amp; Usage</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Zilla+Slab:wght@600&family=Courier+Prime&display=swap">
+<!-- PROTOTYPE (throwaway), ideation round 2 for LLMs & Usage. Three directions x five user states, optional coachmark tour. Sample data only. -->
+<style>
+:root{
+  color-scheme:light;
+  --text:#495057; --text-2:#6C757D; --divider:#DEE2E6; --input-border:#CED4DA; --surface:#FFFFFF; --panel:#F8F9FA; --panel-2:#F3F5FB;
+  --nav-text:#757575; --nav-label:#9E9E9E; --navy:#224063; --primary:#3B82F6; --switch-off:#CED4DA;
+  --hl-bg:#F5F9FF; --hl-line:#D0E1FD; --badge:#D7185F; --slate:#64748B;
+  --anth:#D97757; --oai:#0E9E7B; --credit:#3B82F6;
+  --ok:#1A7F5A; --ok-bg:#E4F8F0; --warn:#8A5300; --warn-bg:#FFF6E5; --warn-line:#F5D394; --err:#B3261E; --err-bg:#FFEFEE; --err-line:#FECACA;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}
+.ic{display:inline-block;flex:none;fill:currentColor;vertical-align:middle}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.d-credit{background:var(--credit)} .d-anthropic{background:var(--anth)} .d-openai{background:var(--oai)}
+.muted{color:var(--text-2)} .num{font-variant-numeric:tabular-nums} .sp{flex:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* shell */
+.shell{display:flex;min-height:100vh}
+.side{width:240px;flex:none;background:var(--panel);padding-block:16px;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:0;height:100vh;overflow:auto}
+.side-upper{display:flex;flex-direction:column;gap:24px}
+.logo{display:flex;align-items:center;padding:8.5px 24px}
+.nav{display:flex;align-items:center;gap:10px;padding:8.5px 24px;color:var(--nav-text);line-height:17px;white-space:nowrap;overflow:hidden}
+.nav span{overflow:hidden;text-overflow:ellipsis}
+.nav.on{background:var(--surface);color:var(--navy);font-weight:600}
+.side-label{display:flex;justify-content:space-between;align-items:center;padding:0 24px 16px;color:var(--nav-label);font-size:12px}
+@media (max-width:900px){.side{display:none}}
+main{flex:1;min-width:0;display:flex;flex-direction:column;padding-bottom:120px}
+.topbar{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 18px;
+  background:linear-gradient(90deg,rgba(181,191,255,.2) 0%,rgba(162,206,255,.2) 20%,rgba(142,244,255,.2) 40%,rgba(141,255,202,.2) 80%,rgba(133,255,169,.2) 100%);border-bottom:2px solid var(--divider);font-weight:600}
+.acct{display:flex;align-items:center;gap:6px;font-weight:400}
+.bell{position:relative;width:28px;height:28px;display:flex;align-items:flex-end}
+.badge{position:absolute;left:12px;top:0;width:18px;height:18px;border-radius:99px;background:var(--badge);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.body{padding:16px;display:flex;flex-direction:column;gap:16px;max-width:1180px;width:100%;container-type:inline-size}
+@media (max-width:520px){.acct span{display:none}}
+.pagehead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font-size:28px;line-height:34px;font-weight:600}
+.desc{margin-top:6px;color:var(--text-2)}
+
+/* buttons & controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;white-space:nowrap}
+.btn:hover{background:#1A3350}
+.btn.sec{background:var(--surface);color:var(--navy);border-color:var(--input-border)}
+.btn.sec:hover{background:var(--panel)}
+.btn.txt{background:transparent;border-color:transparent;color:var(--slate)}
+.btn.txt:hover{background:rgba(100,116,139,.08)}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.lk{border:0;background:none;padding:0;color:#1D4ED8;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-align:left}
+.lk:hover{text-decoration:underline}
+.sel{height:36px;border:1px solid var(--input-border);border-radius:6px;padding:0 32px 0 10px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%236C757D' stroke-width='2'/%3E%3C/svg%3E") right 10px center no-repeat;appearance:none;-webkit-appearance:none}
+.input{height:40px;border:1px solid var(--input-border);border-radius:6px;padding:0 12px;background:var(--surface);width:100%;min-width:0}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-weight:600;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--input-border);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-left:1px solid var(--input-border);background:var(--surface);padding:6px 12px;font-size:13px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+
+/* cards */
+.card{border:1px solid var(--divider);border-radius:8px;background:var(--surface);padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.card.hl{background:var(--hl-bg);border-color:var(--hl-line)}
+.card.gray{background:var(--panel)}
+.card-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.card-head h2{font-size:18px;font-weight:600;color:var(--text)}
+.card-head h3{font-size:16px;font-weight:600}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-2)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;background:#E9ECEF;color:var(--text)}
+.chip.on{background:var(--ok-bg);color:var(--ok)}
+.chip.blue{background:#DBEAFE;color:#1E40AF}
+
+/* balance bar */
+.bal{display:flex;flex-direction:column;gap:6px}
+.bal-amt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bal-amt b{font-size:32px;line-height:1.1;font-weight:700;color:var(--text)}
+.bar{height:10px;border-radius:99px;background:#E5E7EB;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .left{background:var(--navy)}
+.bar.low .left{background:#C27803}
+.bar.zero{background:#F3D3D1}
+.bal-leg{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
+
+/* notices */
+.note{display:flex;gap:10px;align-items:flex-start;border-radius:6px;padding:12px 14px;line-height:1.45}
+.note .ic{margin-top:1px}
+.note.info{background:var(--panel-2);color:var(--text)}
+.note.warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn)}
+.note.err{background:var(--err-bg);border:1px solid var(--err-line);color:var(--err)}
+.note b{font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* explainer */
+.explain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@container (max-width:760px){.explain{grid-template-columns:minmax(0,1fr)}}
+.ex{background:var(--surface);border:1px solid var(--divider);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.ex h4{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.ex p{color:var(--text)}
+.ex .tag{font-size:12px;color:var(--text-2)}
+.exicon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#E8EEF7;color:var(--navy);flex:none}
+
+/* project spend list */
+.plist{display:flex;flex-direction:column}
+.prow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(120px,2fr) 84px 56px 28px;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--divider);background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.prow:first-child{border-top:0}
+.prow:hover{background:var(--panel)}
+.prow .pn{display:flex;flex-direction:column;min-width:0}
+.prow .pn b{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .pn span{font-size:12px;color:var(--text-2)}
+.pbar{height:10px;background:#EEF0F3;border-radius:99px;overflow:hidden;display:flex}
+.pbar i{display:block;height:100%}
+.prow .c{text-align:right;font-weight:700;color:var(--text)}
+.prow .s{text-align:right;color:var(--text-2)}
+.prow .chev{color:var(--text-2);transition:transform .15s}
+.prow[aria-expanded="true"] .chev{transform:rotate(180deg)}
+@container (max-width:620px){.prow{grid-template-columns:minmax(0,1fr) 70px 24px}.prow .pbar,.prow .s{display:none}}
+.pdetail{background:var(--panel-2);border-radius:6px;padding:14px 16px;margin:0 0 10px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+@container (max-width:620px){.pdetail{grid-template-columns:minmax(0,1fr)}}
+.pdetail h4{font-size:13px;font-weight:600;margin-bottom:8px}
+.srcline{display:flex;align-items:center;gap:8px;padding:4px 0}
+.srcline b{margin-left:auto;font-variant-numeric:tabular-nums}
+.callout{display:flex;gap:10px;align-items:center;background:var(--hl-bg);border:1px solid var(--hl-line);border-radius:6px;padding:10px 14px}
+.callout .ic{color:#1D4ED8}
+.empty{border:1px dashed var(--input-border);border-radius:8px;padding:28px 16px;text-align:center;color:var(--text-2);display:flex;flex-direction:column;gap:6px;align-items:center}
+.empty b{color:var(--text)}
+
+/* chart */
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--divider);border-radius:6px}
+table.tbl{width:100%;border-collapse:collapse;min-width:560px}
+.tbl th{background:var(--panel);text-align:left;font-weight:600;padding:10px 14px;font-size:13px;color:var(--text)}
+.tbl td{padding:12px 14px;border-top:1px solid var(--divider);vertical-align:top}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl.compare td:first-child{font-weight:600;color:var(--text);width:22%}
+
+/* key form */
+.keyrow{display:flex;align-items:center;gap:12px;border:1px solid var(--divider);border-radius:6px;padding:10px 14px;flex-wrap:wrap}
+.keyrow code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--panel);padding:2px 6px;border-radius:4px}
+.keyform{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:10px;align-items:end}
+@container (max-width:620px){.keyform{grid-template-columns:minmax(0,1fr)}}
+details.adv{border:1px solid var(--divider);border-radius:8px;background:var(--surface)}
+details.adv > summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px 24px;cursor:pointer}
+details.adv > summary::-webkit-details-marker{display:none}
+details.adv > summary h2{font-size:16px;font-weight:600;color:var(--text)}
+details.adv > summary .chev{margin-left:auto;transition:transform .15s;color:var(--text-2)}
+details.adv[open] > summary .chev{transform:rotate(180deg)}
+details.adv > .inner{padding:0 24px 20px;display:flex;flex-direction:column;gap:14px}
+
+/* radio choice */
+.choice{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--divider);border-radius:8px;padding:12px 14px;background:var(--surface);text-align:left;width:100%}
+.opt[aria-checked="true"]{border-color:var(--hl-line);background:var(--hl-bg);box-shadow:inset 0 0 0 1px var(--hl-line)}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--input-border);flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center}
+.opt[aria-checked="true"] .radio{border-color:var(--navy)}
+.opt[aria-checked="true"] .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--navy)}
+.opt b{color:var(--text);display:block}
+.opt span{color:var(--text-2);font-size:13px}
+
+/* direction A */
+.statusgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@container (max-width:760px){.statusgrid{grid-template-columns:minmax(0,1fr)}}
+.paywith{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--text)}
+.paywith b{font-weight:700}
+.side-actions{display:flex;flex-direction:column;gap:10px;border-left:1px solid var(--divider);padding-left:24px}
+@container (max-width:760px){.side-actions{border-left:0;padding-left:0;border-top:1px solid var(--divider);padding-top:16px}}
+
+/* direction B */
+.tabs{display:flex;border-bottom:2px solid var(--divider);gap:4px}
+.tabs button{border:0;background:none;padding:12px 16px;font-weight:700;color:var(--text-2);margin-bottom:-2px;border-bottom:2px solid transparent;display:inline-flex;gap:8px;align-items:center}
+.tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)}
+.twocards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+@container (max-width:760px){.twocards{grid-template-columns:minmax(0,1fr)}}
+.pcard{border:1px solid var(--divider);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px;background:var(--surface)}
+.pcard.active{border:2px solid var(--hl-line);background:var(--hl-bg);padding:19px}
+.pcard .ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pcard .ptitle h3{font-size:17px;font-weight:600;color:var(--text)}
+.pcard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.pcard .foot{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--hl-bg);border:1px solid var(--hl-line);border-radius:8px;padding:12px 16px}
+.strip.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.strip.err{background:var(--err-bg);border-color:var(--err-line);color:var(--err)}
+
+/* direction C */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@container (max-width:760px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{border:1px solid var(--divider);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.tile .k{font-size:13px;font-weight:600;color:var(--text-2)}
+.tile .v{font-size:24px;font-weight:700;color:var(--text);line-height:1.2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tile .v.sm{font-size:17px}
+.tile.warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.tile.err{background:var(--err-bg);border-color:var(--err-line)}
+.welcome{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:st}
+@container (max-width:760px){.welcome{grid-template-columns:minmax(0,1fr)}}
+.wstep{display:flex;gap:12px}
+.wstep::before{counter-increment:st;content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.wstep b{display:block;color:var(--text)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pc{border:1px solid var(--divider);border-radius:8px;padding:14px 16px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:8px;width:100%}
+.pc:hover{border-color:#ADB5BD;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.pc .top{display:flex;gap:8px;align-items:flex-start}
+.pc .top b{color:var(--text);font-weight:600;flex:1;min-width:0}
+.pc .amt{font-size:22px;font-weight:700;color:var(--text);line-height:1.1}
+.pc.top1{border-color:var(--hl-line);background:var(--hl-bg)}
+.pc.zero{background:var(--panel)}
+.spark{display:block;width:100%;height:34px}
+.stage{display:inline-block;border-radius:4px;padding:1px 6px;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.st-design{background:#EFF6FF;color:#1D4ED8}.st-executing{background:#FEFCE8;color:#854D0E}.st-review{background:#FFF7ED;color:#C2410C}.st-complete{background:#F0FDF4;color:#15803D}
+.drawer-scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);z-index:60;display:flex;justify-content:flex-end}
+.drawer{width:min(480px,100%);height:100%;background:var(--surface);display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.drawer-head{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--divider)}
+.drawer-head h2{font-size:18px;font-weight:600;color:var(--text)}
+.drawer-body{container-type:inline-size;padding:20px;display:flex;flex-direction:column;gap:18px;overflow:auto;flex:1}
+.drawer-foot{padding:14px 20px;border-top:1px solid var(--divider);display:flex;justify-content:flex-end;gap:8px}
+.x{border:0;background:none;padding:6px;border-radius:50%;color:var(--text-2);display:flex;margin-left:auto}
+.x:hover{background:#E9ECEF;color:var(--text)}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(17,24,39,.4);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border-radius:8px;width:min(620px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.m-head{display:flex;align-items:center;padding:20px 24px;border-bottom:1px solid var(--divider)}
+.m-head h2{font-size:20px;font-weight:600;color:var(--text)}
+.m-body{padding:20px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.m-foot{padding:16px 24px;border-top:1px solid var(--divider);display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.amts{display:flex;gap:8px;flex-wrap:wrap}
+.amts button{border:1px solid var(--input-border);background:var(--surface);border-radius:6px;padding:8px 14px;font-weight:600}
+.amts button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* tour */
+.tour-spot{position:fixed;z-index:80;border-radius:8px;box-shadow:0 0 0 9999px rgba(17,24,39,.5),0 0 0 3px #93C5FD;pointer-events:none;transition:all .2s}
+.tour-pop{position:fixed;z-index:81;width:min(340px,calc(100vw - 32px));background:var(--surface);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.tour-pop h3{font-size:16px;font-weight:600;color:var(--text)}
+.tour-pop .tf{display:flex;align-items:center;gap:8px}
+.tour-pop .cnt{font-size:12px;color:var(--text-2)}
+.tour-prompt{position:fixed;right:20px;bottom:90px;z-index:50;width:min(340px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--divider);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.tour-prompt h3{font-size:15px;font-weight:600;color:var(--text)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:90;background:#111827;color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;max-width:calc(100vw - 32px)}
+
+/* prototype bar */
+.pbar-proto{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:55;background:#111827;color:#F9FAFB;border-radius:999px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center}
+.pbar-proto .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9CA3AF}
+.pbar-proto select{background:#1F2937;color:#F9FAFB;border:1px solid #374151;border-radius:999px;height:32px;padding:0 28px 0 12px;font-size:12px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%239CA3AF' stroke-width='2.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.pbar-proto button{background:#1F2937;border:1px solid #374151;color:#F9FAFB;border-radius:999px;height:32px;padding:0 12px;font-size:12px}
+@media (max-width:640px){.pbar-proto{border-radius:12px;padding:8px}.pbar-proto .lbl{display:none}}
+
+.chart svg{max-height:240px}
+
+/* ---------- round 2: streamlined ---------- */
+.small{font-size:13px}
+.pagehead{align-items:center}
+.card{gap:12px}
+.card-head h2{font-size:17px}
+.chip.warn{background:#FDE8C2;color:var(--warn)} .chip.err{background:#FAD4D1;color:var(--err)}
+.hint{display:flex;align-items:center;gap:10px;background:var(--panel-2);border-radius:6px;padding:10px 12px 10px 14px;flex-wrap:wrap}
+.hint > span{flex:1;min-width:200px}
+.hint .ic{color:var(--text-2)}
+.x.sm{padding:4px;margin:0}
+.st-card.warn{border-color:var(--warn-line)} .st-card.err{border-color:var(--err-line)}
+.st-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.st-main{display:flex;flex-direction:column;gap:4px}
+.st-main .lbl{font-size:13px;font-weight:600;color:var(--text-2)}
+.pw{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:600;color:var(--text)}
+.st-btns{display:flex;gap:4px;align-items:center}
+.bal2{display:flex;flex-direction:column;gap:6px}
+.bal2-top{display:flex;align-items:baseline;gap:6px}
+.bal2-top b{font-size:24px;font-weight:700;color:var(--text);line-height:1.1}
+.bal2-top .chip{align-self:center}
+.bar.thin{height:6px}
+.alert{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.alert.warn{color:var(--warn)} .alert.err{color:var(--err)}
+.tot{display:flex;align-items:baseline;gap:6px}
+.tot b{font-size:20px;font-weight:700;color:var(--text)}
+.plist2{display:flex;flex-direction:column}
+.prow2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(80px,2fr) 72px 20px;gap:16px;align-items:center;padding:9px 4px;border:0;border-top:1px solid var(--divider);background:none;text-align:left;width:100%}
+.plist2 > div:first-child .prow2{border-top:0}
+.prow2:hover{background:var(--panel)}
+.prow2 .pn{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow2 .c{text-align:right;font-weight:600;color:var(--text)}
+.prow2 .chev{color:var(--text-2);transition:transform .15s}
+.prow2[aria-expanded="true"] .chev{transform:rotate(180deg)}
+@container (max-width:560px){.prow2{grid-template-columns:minmax(0,1fr) 64px 20px}.prow2 .pbar{display:none}}
+.pdet{background:var(--panel-2);border-radius:6px;padding:12px 14px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
+.pdet .legend{display:none}
+.pdet-meta{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
+.pdet-meta span{display:inline-flex;align-items:center;gap:6px}
+.foot-links{display:flex;align-items:center;gap:12px}
+.empty.sm{padding:20px 16px}
+.tabs button{font-size:14px}
+.strip2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 2px}
+.strip2 .pw{font-size:14px}
+.strip2.warn .small{color:var(--warn);font-weight:600} .strip2.err .small{color:var(--err);font-weight:600}
+.choice2{display:flex;flex-direction:column;gap:10px}
+.opt2{border:1px solid var(--divider);border-radius:8px;background:var(--surface)}
+.opt2.on{border-color:var(--hl-line);background:var(--hl-bg);box-shadow:inset 0 0 0 1px var(--hl-line)}
+.opt2-h{display:flex;gap:12px;align-items:flex-start;border:0;background:none;padding:14px 16px;width:100%;text-align:left}
+.opt2-h b{display:block;color:var(--text)}
+.opt2-h > span:nth-child(2) > span{font-size:13px;color:var(--text-2)}
+.opt2.on .radio{border-color:var(--navy)}
+.opt2.on .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--navy)}
+.opt2-b{padding:0 16px 16px 46px;display:flex;flex-direction:column;gap:10px}
+@media (max-width:520px){.opt2-b{padding-left:16px}}
+.kf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kf .input{flex:1 1 220px;height:32px}
+.keyrow2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.keyrow2 b{color:var(--text)}
+.keyrow2 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--surface);border:1px solid var(--divider);padding:2px 6px;border-radius:4px}
+ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px}
+ul.how b{color:var(--text)}
+.tour-prompt{bottom:84px}
+@media (max-width:640px){.toast{bottom:150px}.tour-prompt{bottom:150px}}
+
+/* ---------- round 3: payment card hierarchy ---------- */
+.paycard{gap:0;padding:0;overflow:hidden}
+.paycard > .card-head{padding:18px 24px 0}
+.pc-active{padding:14px 24px 18px;display:flex;flex-direction:column;gap:10px}
+.pc-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pc-title h3{font-size:15px;font-weight:600;color:var(--text)}
+.pc-sub{color:var(--text-2)}
+.pc-bal{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pc-bal .bal2-top b{font-size:32px}
+.pc-meta{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--text-2)}
+.pc-other{display:flex;align-items:center;gap:14px;padding:14px 24px;background:var(--panel);border-top:1px solid var(--divider);flex-wrap:wrap}
+.pc-other.em{background:var(--hl-bg);border-top-color:var(--hl-line)}
+.pc-other-txt{display:flex;flex-direction:column;gap:2px;flex:1 1 300px;min-width:0}
+.pc-other-txt b{color:var(--text);font-weight:600}
+.pc-other-txt span{color:var(--text-2);font-size:13px}
+.paycard.warn{border-color:var(--warn-line)} .paycard.err{border-color:var(--err-line)}
+.paycard .keyrow2{gap:4px}
+.why h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px}
+.why ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.why p{margin-top:6px}
+.m-body .field label{font-size:14px}
+.m-body .seg{align-self:flex-start}
+
+/* ---------- round 4 ---------- */
+.psec{display:flex;flex-direction:column;gap:10px}
+.sec-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sec-title{font-size:18px;font-weight:600;color:var(--text)}
+.body{gap:24px}
+.paycard > .card-head{display:none}
+.pc-active{padding:18px 24px}
+.hint{background:var(--hl-bg);border:1px solid var(--hl-line);color:var(--text)}
+.hint .ic{color:#1D4ED8}
+.pc-promo{border-top:1px solid var(--divider);background:var(--panel);padding:16px 24px;display:flex;flex-direction:column;gap:12px}
+.pc-promo.em{background:var(--hl-bg);border-top-color:var(--hl-line)}
+.promo-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.perks{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.perks li{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--divider);border-radius:99px;padding:5px 12px 5px 10px;font-size:13px;font-weight:600;color:var(--text)}
+.perks li .ic{color:var(--navy)}
+.perks.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.perks.grid li{border-radius:8px;flex-direction:column;align-items:flex-start;padding:12px;gap:8px;background:var(--hl-bg);border-color:var(--hl-line);font-size:13px;line-height:1.3}
+@media (max-width:560px){.perks.grid{grid-template-columns:minmax(0,1fr)}.perks.grid li{flex-direction:row;align-items:center}}
+.pc-others{border-top:1px solid var(--divider);background:var(--panel);padding:12px 24px 14px;display:flex;flex-direction:column}
+.others-lbl{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-2);margin-bottom:4px}
+.alt{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--divider);flex-wrap:wrap}
+.others-lbl + .alt{border-top:0}
+.alt-txt{display:flex;flex-direction:column;flex:1 1 220px;min-width:0}
+.alt-txt b{color:var(--text);font-weight:600}
+.alt-txt span{font-size:13px;color:var(--text-2)}
+.alt code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.alt.add{padding-top:10px}
+.lead{font-size:15px;color:var(--text)}
+.kd-perks{display:flex;flex-direction:column;gap:8px}
+.tbd-note{font-size:12px;color:#8A5300;background:#FFFBEB;border:1px dashed #E0B252;border-radius:6px;padding:6px 10px}
+.kd-form{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--divider);padding-top:16px}
+.kd-note{display:flex;gap:8px;align-items:flex-start;background:var(--panel);border-radius:6px;padding:10px 12px;font-size:13px;color:var(--text)}
+.kd-note .ic{color:var(--text-2);margin-top:1px}
+.navbtn{border:0;background:none;width:100%;text-align:left;font:inherit;cursor:pointer}
+.navbtn:hover,.navbtn[aria-expanded="true"]{background:#E9ECEF}
+.help-menu{position:fixed;left:12px;bottom:56px;z-index:65;width:270px;background:var(--surface);border:1px solid var(--divider);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column}
+.help-menu button{display:flex;gap:10px;align-items:flex-start;border:0;background:none;padding:9px 10px;border-radius:6px;text-align:left;color:var(--text)}
+.help-menu button:hover{background:var(--panel)}
+.help-menu button .ic{margin-top:2px;color:var(--text-2)}
+.help-menu b{font-weight:600;display:block}
+.help-menu span span{font-size:12px;color:var(--text-2)}
+
+/* ---------- round 5 ---------- */
+/* reasons: plain list, not chips */
+.perks{display:flex;gap:6px 20px;flex-wrap:wrap}
+.perks li{background:none;border:0;padding:0;border-radius:0;font-weight:400;font-size:13px;color:var(--text)}
+.perks li .ic{color:var(--text-2)}
+/* key box */
+.keybox{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border:1px solid var(--divider);border-radius:6px;background:var(--panel);padding:0 0 0 10px;height:34px;color:var(--text-2)}
+.keybox code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--text)}
+.kb-sep{width:1px;align-self:stretch;background:var(--divider);margin-left:4px}
+.kb-btn{border:0;background:none;height:100%;padding:0 12px;font-size:13px;font-weight:600;color:var(--navy)}
+.kb-btn + .kb-btn{border-left:1px solid var(--divider)}
+.kb-btn:hover{background:#EEF1F4}
+.kb-btn:last-child{border-radius:0 6px 6px 0}
+.kb-btn.danger,.more-menu .danger{color:var(--err)}
+.iconbtn{border:0;background:none;width:32px;height:32px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--text-2)}
+.iconbtn:hover,.iconbtn[aria-expanded="true"]{background:#E9ECEF;color:var(--text)}
+.more{position:relative}
+.more-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:160px;background:var(--surface);border:1px solid var(--divider);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.12);padding:4px;display:flex;flex-direction:column}
+.more-menu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:4px;font-size:13px;color:var(--text)}
+.more-menu button:hover{background:var(--panel)}
+.btn.danger{background:#B3261E;border-color:#B3261E}
+.btn.danger:hover{background:#951F18}
+code.kc{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--panel);border:1px solid var(--divider);padding:1px 6px;border-radius:4px}
+/* provider picker */
+.provs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prov{display:flex;align-items:center;gap:10px;border:1px solid var(--input-border);border-radius:8px;background:var(--surface);padding:12px 14px;text-align:left}
+.prov .dot{width:10px;height:10px}
+.prov b{display:block;color:var(--text)}
+.prov > span:last-child > span{font-size:12px;color:var(--text-2)}
+.prov.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:var(--hl-bg)}
+.prov.on .radio{border-color:var(--navy)}
+.prov.on .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--navy)}
+.prov:disabled{opacity:.55;cursor:not-allowed;background:var(--panel)}
+@media (max-width:460px){.provs{grid-template-columns:minmax(0,1fr)}}
+/* usage list */
+.pbar{background:none}
+.plist2 .prow2.idle{color:var(--text-2);background:none;cursor:default;padding-block:7px}
+.plist2 .prow2.idle .pn{color:var(--text-2)}
+.plist2 .prow2.idle .c{color:#ADB5BD;font-weight:400}
+.idle-tog{align-self:flex-start;gap:6px}
+.lbl2{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:4px}
+.pdet{gap:14px;padding:16px}
+.pdet-top{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,2fr);gap:24px}
+@container (max-width:620px){.pdet-top{grid-template-columns:minmax(0,1fr)}}
+.pdet-tot{display:flex;flex-direction:column;gap:2px}
+.pdet-tot b{font-size:22px;font-weight:700;color:var(--text);line-height:1.15}
+.srcrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto 40px;gap:8px;align-items:center;padding:3px 0;font-size:13px}
+.srcrow b{font-weight:600;color:var(--text);text-align:right}
+.srcrow .pct{text-align:right}
+.pdet .legend{display:flex}
+/* chart hover */
+g.col{cursor:default}
+g.col.on rect:not(.hit){opacity:.8}
+g.col.on .hit{fill:rgba(34,64,99,.06)}
+.ctip{position:fixed;z-index:95;background:#111827;color:#F9FAFB;border-radius:6px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:4px;pointer-events:none;min-width:200px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.ctip[hidden]{display:none}
+.ctip > span{display:flex;align-items:center;gap:6px}
+.ctip em{font-style:normal;margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums;font-weight:600}
+.ctip .tt-tot{border-top:1px solid #374151;padding-top:4px;margin-top:2px}
+.pdet-src{max-width:440px}
+
+/* ---------- round 6 ---------- */
+.paycard{overflow:visible}
+.pc-others,.pc-promo{border-radius:0 0 8px 8px}
+.pdet{gap:0;padding:0}
+.pdet-top{gap:0;border-bottom:1px solid var(--divider)}
+.pdet-tot{padding:14px 20px 14px 16px;justify-content:center}
+.pdet-src{padding:12px 16px 12px 20px;border-left:1px solid var(--divider);max-width:none}
+.pdet-src .srcrow{max-width:420px}
+.pdet-chart{padding:12px 16px 10px}
+@container (max-width:620px){.pdet-src{border-left:0;border-top:1px solid var(--divider)}}
+.search{position:relative;display:flex;align-items:center}
+.search .ic{position:absolute;left:10px;color:var(--text-2);pointer-events:none}
+.search input{height:36px;width:220px;border:1px solid var(--input-border);border-radius:6px;padding:0 10px 0 32px;background:var(--surface)}
+@media (max-width:520px){.search,.search input{width:100%}.sec-head .sp{display:none}}
+mark{background:#FDE68A;color:inherit;border-radius:2px;padding:0 1px}
+.howwrap{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:360px;margin:-20px -24px}
+.hownav{display:flex;flex-direction:column;border-right:1px solid var(--divider);background:var(--panel);padding:8px 0}
+.hownav button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:12px 18px;text-align:left;font-weight:600;color:var(--text-2);border-right:2px solid transparent;margin-right:-1px}
+.hownav button:hover{background:#EEF0F3}
+.hownav button[aria-selected="true"]{background:var(--surface);color:var(--navy);border-right-color:var(--navy)}
+.howbody{padding:20px 24px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.howh{font-size:17px;font-weight:600;color:var(--text)}
+.howbody h4{font-size:14px;font-weight:600;color:var(--text);margin-top:4px}
+@media (max-width:640px){.howwrap{grid-template-columns:minmax(0,1fr)}.hownav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--divider);padding:0}.hownav button{border-right:0;border-bottom:2px solid transparent;white-space:nowrap;padding:12px 14px}.hownav button[aria-selected="true"]{border-bottom-color:var(--navy)}}
+
+/* ---------- round 7 ---------- */
+.modal .tbl-wrap table.tbl{min-width:0}
+.modal .tbl td,.modal .tbl th{padding:10px 12px}
+.modal .tbl code{font-size:12px;word-break:break-all}
+.exp{display:flex;gap:6px;align-items:center}
+.pbar{display:flex;height:10px}
+.pfill{display:flex;height:100%;min-width:8px;border-radius:99px;overflow:hidden;gap:1px}
+.pfill i{display:block;height:100%}
+.modal .tbl code{word-break:normal;white-space:nowrap}
+
+/* ---------- round 8 ---------- */
+.flip{transform:rotate(180deg)}
+.search input{padding-right:32px}
+.sclear{position:absolute;right:6px;border:0;background:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text-2)}
+.sclear .ic{position:static}
+.sclear:hover{background:#E9ECEF;color:var(--text)}
+[data-tour="spend"]{padding-top:8px}
+.kerr{font-size:13px;color:var(--err)} .kerr[hidden]{display:none}
+
+/* ---------- round 9: low/empty only on message + bar ---------- */
+.paycard.warn,.paycard.err{border-color:var(--divider)}
+.pc-promo.em{background:var(--panel);border-top-color:var(--divider)}
+.pc-active .alert{padding:10px 12px;border-radius:6px;font-weight:400;align-items:flex-start}
+.pc-active .alert .ic{margin-top:2px;flex:none}
+.pc-active .alert.warn{background:var(--warn-bg);border:1px solid var(--warn-line)}
+.pc-active .alert.err{background:var(--err-bg);border:1px solid var(--err-line)}
+.pc-active .bal2-top .chip{display:none}
+.bar.used{background:#E5E7EB}
+.bar.used .left{background:var(--navy)}
+.bar.used.low .left{background:#C27803}
+.bar.used.out .left{background:#D9534F}
+
+/* ---------- round 10: usage summary ---------- */
+[data-tour="spend"]{padding-top:16px}
+.usum{display:flex;align-items:baseline;gap:8px 24px;flex-wrap:wrap;padding:0 4px 12px;border-bottom:1px solid var(--divider)}
+.usum-tot{display:flex;align-items:baseline;gap:6px}
+.usum-tot b{font-size:20px;font-weight:700;color:var(--text)}
+.usum-src{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
+.usum-src span{display:inline-flex;align-items:center;gap:6px}
+.usum-src b{color:var(--text);font-weight:600}
+.usum + .plist2 .prow2:first-child{border-top:0}
+.sec-head .btn.sm{height:36px}
+.usum{align-items:center}
+.usum-div{width:1px;height:20px;background:var(--divider);margin:0 -6px}
+@media (max-width:620px){.usum-div{display:none}}
+.idle-tog{margin-top:8px;gap:6px}
+.pc-meta{gap:8px 16px}
+.btn.tert{background:#F1F3F5;border-color:transparent;color:var(--text);font-weight:600}
+.btn.tert:hover{background:#E9ECEF}
+/* tertiary button, per Figma 437:32925 */
+.btn.tert{background:#F8F9FA;border:1px solid #DEE2E6;color:#495057;font-weight:400;font-size:14px;height:33px;padding:0 10px 0 8px;gap:8px;border-radius:6px}
+.btn.tert .ic{color:#495057}
+.btn.tert:hover{background:#EEF0F2;border-color:#CED4DA}
+
+/* PrimeNG-style dropdown */
+.pdd{position:relative}
+.pdd-btn{display:flex;align-items:center;height:36px;min-width:150px;padding:0;border:1px solid #CED4DA;border-radius:6px;background:#FFFFFF;color:#495057;font-size:14px;transition:border-color .15s,box-shadow .15s;text-align:left}
+.pdd-btn:hover{border-color:#3B82F6}
+.pdd-btn:focus-visible,.pdd-btn[aria-expanded="true"]{outline:none;border-color:#3B82F6;box-shadow:0 0 0 .2rem #BFDBFE}
+.pdd-lbl{flex:1;padding:0 12px}
+.pdd-trig{width:36px;display:flex;align-items:center;justify-content:center;color:#6C757D;align-self:stretch}
+.pdd-panel{position:absolute;right:0;top:calc(100% + 2px);z-index:30;min-width:100%;margin:0;padding:12px 0;list-style:none;background:#FFFFFF;border:0;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.pdd-panel button{display:block;width:100%;border:0;background:none;text-align:left;padding:10px 20px;color:#495057;font-size:14px;white-space:nowrap}
+.pdd-panel button:hover{background:#E9ECEF}
+.pdd-panel [aria-selected="true"] button{background:#EFF6FF;color:#1D4ED8}
+.lk.ext{color:#0080FF}
+.btn.sec{border-color:var(--navy)}
+.bar.used .left{background:var(--credit)}
+.bar.used.low .left{background:#C27803}
+.bar.used.out .left{background:#D9534F}
+.walk{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;padding:12px 14px;border:1px solid var(--divider);border-radius:6px}
+.walk > div{display:flex;flex-direction:column;flex:1 1 200px}
+.walk b{color:var(--text);font-weight:600}
+.walk span{font-size:13px;color:var(--text-2)}
+.ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bnote{display:flex;gap:8px;align-items:flex-start;border-radius:6px;padding:10px 12px;background:var(--hl-bg);border:1px solid var(--hl-line);color:var(--text)}
+.bnote .ic{color:#1D4ED8;margin-top:1px;flex:none}
+.bnote.low{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.bnote.low .ic{color:var(--warn)}
+
+/* collapsible side panel (as in earlier prototype) */
+.side{transition:width .15s}
+.sidetog{border:0;background:none;padding:6px;border-radius:50%;display:inline-flex;color:var(--text-2);cursor:pointer;margin-left:auto}
+.sidetog:hover{background:#E9ECEF;color:var(--text)}
+.sidetog:focus-visible{outline:none;box-shadow:0 0 0 3px #BFDBFE}
+.side-collapsed .side{width:64px}
+.side-collapsed .side .logo{padding:8.5px 0;justify-content:center}
+.side-collapsed .side .logo .logo-svg,.side-collapsed .side .logo > svg:not(.ic){display:none}
+.side-collapsed .side .sidetog{margin:0}
+.side-collapsed .side .nav{justify-content:center;padding:10px 0}
+.side-collapsed .side .nav span{display:none}
+.side-collapsed .side .side-upper > div:nth-child(3){display:none}
+/* PrimeNG Lara blue-500 for info icons */
+.hint .ic,.bnote:not(.low) .ic{color:#3B82F6}
+.pagehead .desc{margin-top:4px}
+
+/* wordmark (text stand-in for the logo so the spelling can change) */
+.wordmark{font-family:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;font-weight:600;font-size:19px;letter-spacing:.01em;color:#224063;white-space:nowrap}
+.side-collapsed .side .logo .wordmark{display:none}
+/* prototype bar toggle */
+.ptog{display:flex;align-items:center;gap:8px;font-size:12px;color:#F9FAFB;padding:0 6px;cursor:pointer}
+.pbar-proto .switch{width:36px;height:21px;border-radius:30px;border:0;padding:0 3px;background:#4B5563;display:flex;align-items:center}
+.pbar-proto .switch::after{content:"";width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .15s}
+.pbar-proto .switch[aria-checked="true"]{background:#3B82F6}
+.pbar-proto .switch[aria-checked="true"]::after{transform:translateX(15px)}
+
+/* project chat preview */
+.chatmock{border:1px solid var(--divider);border-radius:8px;display:flex;flex-direction:column;min-height:420px;background:var(--surface)}
+.cm-thread{flex:1;padding:20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:70%;padding:10px 14px;border-radius:10px;line-height:1.5}
+.msg.user{align-self:flex-end;background:var(--hl-bg);border:1px solid var(--hl-line);color:var(--text)}
+.msg.bot{align-self:flex-start;background:var(--panel);color:var(--text)}
+.cm-banner{display:flex;gap:8px;align-items:flex-start;margin:0 16px 10px;padding:10px 12px;border-radius:6px;font-size:13px}
+.cm-banner .ic{margin-top:1px;flex:none}
+.cm-banner.warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn)}
+.cm-banner.err{background:var(--err-bg);border:1px solid var(--err-line);color:var(--err)}
+.cm-banner .lk{color:#0080FF;font-size:13px;margin-left:4px}
+.cm-compose{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--divider)}
+.cm-compose .input:disabled{background:var(--panel)}
+.side .nav.on.dim{background:none;color:var(--nav-text);font-weight:400}
+.cm-banner{align-items:center;gap:10px;flex-wrap:wrap}
+.cm-banner > span{flex:1 1 280px}
+.cm-banner .cm-go{flex:none;background:var(--surface)}
+.cm-banner.warn .cm-go{color:var(--warn);border-color:#D9A24A;background:transparent}
+.cm-banner.warn .cm-go:hover{background:#FDEBC8}
+.cm-banner.err .cm-go{color:var(--err);border-color:#E8908B;background:transparent}
+.cm-banner.err .cm-go:hover{background:#FADAD8}
+.cm-banner .cm-go,.cm-banner.warn .cm-go,.cm-banner.err .cm-go{color:#0080FF;background:none;border:0;padding:0;font-size:13px;font-weight:600;margin-left:auto}
+.cm-banner .cm-go:hover{background:none;text-decoration:underline}
+.tabs{margin-top:-4px}
+.strip2{background:var(--panel);border-radius:6px;padding:10px 14px}
+.strip2.warn{background:var(--warn-bg);border:1px solid var(--warn-line)}
+.strip2.err{background:var(--err-bg);border:1px solid var(--err-line)}
+.tbd-inline{display:inline-block;font-size:12px;color:#8A5300;background:#FFFBEB;border:1px dashed #E0B252;border-radius:4px;padding:1px 6px}
+
+/* round 30: ballpark note, per-project period, backup key */
+.usum{row-gap:10px}
+.usum-note{flex-basis:100%;display:flex;gap:6px;align-items:flex-start;margin:0;font-size:12.5px;color:var(--text-2);line-height:1.45}
+.usum-note svg{flex:none;margin-top:2px;color:#6C757D}
+.usum-note .lk{font-size:12.5px;display:inline-flex}
+.pdet-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:10px 16px;border-bottom:1px solid var(--divider)}
+.pdd.sm .pdd-btn{height:32px;min-width:136px;font-size:13px}
+.pdd.sm .pdd-trig{width:32px}
+.pdd.sm .pdd-panel button{font-size:13px;padding:8px 16px}
+.pdet-none{padding:16px;font-size:13px}
+
+/* round 31: custom date range */
+.pdd-sep{height:1px;background:var(--divider);margin:6px 0}
+.pdd-panel [data-pper="custom"]{display:flex;align-items:center;gap:8px}
+.crange{display:flex;align-items:center;gap:8px}
+.crange .input{height:32px;font-size:13px;padding:0 8px;width:auto}
+.pdet-bar{flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* round 32: PrimeNG (Lara) range calendar */
+.pcal{position:relative}
+.pcal-input{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px 0 12px;border:1px solid #CED4DA;border-radius:6px;background:#FFFFFF;color:#495057;font-size:13px;min-width:230px;justify-content:space-between;transition:border-color .15s,box-shadow .15s}
+.pcal-input svg{color:#6C757D;flex:none}
+.pcal-input:hover{border-color:#3B82F6}
+.pcal-input:focus-visible,.pcal-input.focus{outline:none;border-color:#3B82F6;box-shadow:0 0 0 .2rem #BFDBFE}
+.pcal-panel{position:absolute;right:0;top:calc(100% + 2px);z-index:30;background:#FFFFFF;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.1);padding:8px;width:300px}
+.pcal-head{display:flex;align-items:center;justify-content:space-between;padding:0 0 8px;margin-bottom:4px;border-bottom:1px solid #DEE2E6}
+.pcal-title{font-weight:600;color:#495057;font-size:14px}
+.pcal-nav{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#6C757D;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pcal-nav:hover:not(:disabled){background:#E9ECEF;color:#343A40}
+.pcal-nav:disabled{opacity:.4;cursor:default}
+.pcal-grid{width:100%;border-collapse:collapse;font-size:13px}
+.pcal-grid th{padding:6px 0;font-weight:600;color:#495057;text-align:center}
+.pcal-grid td{padding:2px;text-align:center}
+.pcal-day{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#495057;font-size:13px;cursor:pointer;transition:background .15s}
+.pcal-day:hover:not(:disabled):not(.sel){background:#E9ECEF}
+.pcal-day.today{background:#CED4DA;color:#495057}
+.pcal-day.sel{background:#EFF6FF;color:#1D4ED8;font-weight:600}
+.pcal-day:disabled{color:#ADB5BD;opacity:.6;cursor:default}
+.pcal-day:focus-visible{outline:none;box-shadow:0 0 0 .2rem #BFDBFE}
+.pcal-panel{width:max-content;padding:8px 10px}
+.pcal-day{padding:0;box-sizing:border-box}
+
+.kfail{color:var(--warn);font-weight:600}
+.alt-txt .kfail{color:var(--warn);font-weight:600;font-size:inherit}
+
+.tbd-note{padding:8px 12px;line-height:1.45}
+.tbd-note ul{margin:4px 0 0;padding-left:18px}
+.tbd-note li{margin:2px 0}
+.tbd-note p{margin:6px 0 0}
+.pbar-proto{width:max-content}
+
+/* round 33: match Figma wireframes - Lara color styles + body text */
+:root{
+  --ok:#188A42; --ok-bg:#F4FCF7;
+  --warn:#816204; --warn-bg:#FEFBF3; --warn-line:#F2D066;
+  --err:#B32B23; --err-bg:#FFF5F5; --err-line:#FFACA7;
+  --hl-bg:#F5F9FF; --hl-line:#ABC9FB; --panel-2:#F7F8F9;
+}
+.btn.danger{background:#B32B23;border-color:#B32B23}
+.bar,.bar.used{background:#DADEE3}
+.bar.low .left,.bar.used.low .left{background:#C79807}
+.bar.used.out .left{background:#FF3D32}
+.pbar{background:none}
+.tbd-note,.tbd-inline{color:#816204;background:#FEFBF3;border-color:#EAB308}
+.pdd-panel [aria-selected="true"] button,.pcal-day.sel{background:#F5F9FF;color:#295BAC}
+.hint .ic,.bnote:not(.low) .ic,.callout .ic{color:#3B82F6}
+
+/* round 34: walkthrough access, coachmarks, project chat per Figma */
+.help-menu{width:auto;min-width:214px;padding:3.5px 0;border:1px solid #DEE2E6;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.help-menu button{white-space:nowrap;align-items:center;gap:7px;padding:10.5px 17.5px;border-radius:0;font-size:14px;color:#495057;line-height:1}
+.help-menu button:hover{background:#E9ECEF}
+.help-menu button .ic{margin-top:0;color:#6C757D}
+.tour-spot{border-radius:6px;box-shadow:0 0 0 9999px rgba(0,0,0,.2)}
+.tour-pop.coach{padding:0;background:none;box-shadow:none;border-radius:0;gap:0;display:block}
+.coach-in{position:relative;background:#FFFFFF;border-radius:6px;padding:17.5px;display:flex;flex-direction:column;gap:24.5px;box-shadow:0 1px 3px rgba(0,0,0,.3),0 2px 1px rgba(0,0,0,.2),0 1px 1px rgba(0,0,0,.14)}
+.coach-arrow{position:absolute;width:15px;height:15px;background:#FFFFFF;transform:rotate(45deg);z-index:1;box-shadow:-1px -1px 1px rgba(0,0,0,.08)}
+.coach.up .coach-arrow{top:-7px}
+.coach.down .coach-arrow{bottom:-7px;box-shadow:1px 1px 1px rgba(0,0,0,.08)}
+.coach-h{display:flex;gap:7px;align-items:flex-start}
+.coach-h h3{flex:1;font-size:21px;line-height:1.2;font-weight:700;color:#495057}
+.coach-x{width:24px;height:24px;border:0;border-radius:50%;background:none;color:#6C757D;display:flex;align-items:center;justify-content:center;flex:none}
+.coach-x:hover{background:#E9ECEF;color:#343A40}
+.coach-in p{font-size:14px;line-height:1.5;color:#495057}
+.coach-f{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.coach-f .btn{height:38px;padding:0 17.5px}
+.coach-f .cnt{font-size:14px;color:#6C757D}
+
+.tour-scrim{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.2)}
+.coach-cb{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1;color:#495057;cursor:pointer}
+.cbox{width:22px;height:22px;border:2px solid #CED4DA;border-radius:6px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;padding:0;color:#FFFFFF;flex:none}
+.cbox[aria-checked="true"]{background:#224063;border-color:#224063}
+
+
+/* reviewer version */
+.review .pbar-proto{flex-direction:column;align-items:stretch;gap:4px;border-radius:14px;padding:8px 10px 8px 16px;width:min(1010px,calc(100vw - 16px))}
+.rv-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rv-seg{display:inline-flex;background:#1F2937;border:1px solid #374151;border-radius:999px;padding:2px}
+.rv-seg button{border:0;background:none;color:#D1D5DB;border-radius:999px;height:28px;padding:0 12px;font-size:12px;white-space:nowrap}
+.rv-seg button[aria-checked="true"]{background:#F9FAFB;color:#111827;font-weight:600}
+.review .pbar-proto{z-index:90}
+.rv-tag,.review .pbar-proto .lbl{font-family:"Courier Prime","Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+.rv-fbbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:#F9FAFB;color:#111827;font-weight:600;border-radius:999px;height:32px;padding:0 14px;font-size:12px;white-space:nowrap}
+.rv-fbbtn:hover{background:#E5E7EB}
+.rv-fb{width:min(560px,100%)}
+.rv-form{display:flex;flex-direction:column;gap:6px;margin-top:10px;overflow:auto}
+.rv-form label{font-size:13px;font-weight:600;color:#F9FAFB;margin-top:8px}
+.rv-form label span{font-weight:400;color:#9CA3AF}
+.rv-in{width:100%;background:#1F2937;border:1px solid #374151;border-radius:8px;color:#F9FAFB;font:inherit;font-size:16px;padding:9px 12px}
+.rv-in:focus{outline:none;border-color:#93C5FD;box-shadow:0 0 0 3px rgba(147,197,253,.25)}
+textarea.rv-in{resize:vertical;min-height:120px;line-height:1.5}
+.rv-in::placeholder{color:#6B7280}
+.rv-ctx{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#9CA3AF;margin-top:6px;line-height:1.4}
+.rv-ctx .ic{margin-top:1px;flex:none}
+.rv-err{font-size:13px;color:#FCA5A5}
+.rv-sub{color:#D1D5DB;line-height:1.5;margin-top:4px}
+.rv-mock{font-family:"Courier Prime","Courier New",ui-monospace,monospace;font-size:12px;color:#FCD34D;letter-spacing:.02em}
+.rv-form .rv-foot{margin-top:10px}
+.rv-grp{display:inline-flex;align-items:center;gap:8px}
+.rv-grow{flex:1 1 200px}
+.review .pbar-proto select{flex:1;min-width:150px}
+.rv-info{background:#1F2937;border:1px solid #374151;color:#F9FAFB;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0}
+.rv-lbl{font-size:12px;color:#D1D5DB;white-space:nowrap}
+.review .pbar-proto .lbl{margin-right:4px}
+.rv-scrim{background:rgba(17,24,39,.55);z-index:95}
+.rv-about{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:hidden;display:flex;flex-direction:column;background:#111827;color:#E5E7EB;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.4);padding:20px 24px 22px;gap:0}
+.rv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rv-tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9CA3AF}
+.rv-x{border:0;background:none;color:#9CA3AF;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.rv-x:hover{background:#1F2937;color:#F9FAFB}
+.rv-about h2{font-size:20px;font-weight:600;color:#F9FAFB;margin-bottom:4px}
+.rv-about .m-body{padding:8px 0 0;gap:12px}
+.rv-about .m-body p,.rv-list{line-height:1.55;color:#D1D5DB}
+.rv-about b{color:#F9FAFB}
+.rv-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.rv-list ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.rv-foot{display:flex;justify-content:flex-end;margin-top:18px}
+.rv-shot{position:relative;margin:14px 0 0;flex:0 1 auto;min-height:160px;aspect-ratio:16 / 10}
+.rv-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.rv-shot.rv-barshot{display:block;aspect-ratio:auto;min-height:0;flex:none;background:#FFFFFF;border-radius:8px;padding:12px 8px}
+.rv-shot.rv-barshot img{position:static;inset:auto;width:100%;height:auto;aspect-ratio:936 / 92;display:block}
+.rv-foot{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.rv-r{justify-self:end}
+.rv-mid{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rv-count{font-family:"Courier Prime","Courier New",ui-monospace,monospace;font-size:11px;letter-spacing:.04em;color:#9CA3AF}
+.rv-dots{display:flex;gap:6px}
+.rv-dots i{width:7px;height:7px;border-radius:50%;background:#4B5563}
+.rv-dots i.on{background:#F9FAFB}
+.rv-back{border:1px solid #4B5563;background:none;color:#F9FAFB;font-weight:600;border-radius:999px;height:36px;padding:0 16px}
+.rv-back:hover{background:#1F2937}
+.rv-about .m-body{flex:none;overflow:visible}
+.rv-about .rv-head,.rv-about h2,.rv-foot{flex:none}
+
+.rv-go{border:0;background:#F9FAFB;color:#111827;font-weight:600;border-radius:999px;height:36px;padding:0 18px}
+.rv-go:hover{background:#E5E7EB}
+.review .body{padding-bottom:40px}
+.review main{padding-bottom:150px}
+@media (max-width:640px){.review .pbar-proto{border-radius:12px}.rv-seg button{padding:0 8px}}
+/* project chat */
+.chatview .topbar{display:none}
+.chatview main{padding-bottom:0}
+.chatview .body{max-width:none;padding:0;gap:0;height:100vh;display:flex;flex-direction:column}
+.ct-bar{height:62px;flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px;border-bottom:2px solid var(--divider);background:linear-gradient(90deg,rgba(181,191,255,.2) 0%,rgba(162,206,255,.2) 20%,rgba(142,244,255,.2) 40%,rgba(141,255,202,.2) 80%,rgba(133,255,169,.2) 100%)}
+.ct-left{display:flex;align-items:center;gap:8px;min-width:0}
+.ct-split{display:flex;align-items:center}
+.ct-proj{border:0;background:none;color:#224063;font-weight:700;padding:10.5px;border-radius:6px;white-space:nowrap;height:44px;line-height:1.2}
+.ct-dd{border:0;background:none;color:#224063;width:44px;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.ct-proj:hover,.ct-dd:hover{background:rgba(34,64,99,.06)}
+.ct-status{background:#F5F9FF;color:#326FD1;border-radius:16px;padding:5px 10.5px;font-size:10.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.ct-tabs{display:flex;gap:4px;background:#F7F8F9;border-radius:6px;padding:4px}
+.ct-tabs button{display:flex;align-items:center;gap:7px;border:0;background:none;border-radius:6px;padding:8.5px 17.5px;font-weight:700;color:#495057}
+.ct-tabs button .ic{color:#6C757D}
+.ct-tabs [aria-selected="true"]{background:#FFFFFF}
+.ct-acct{padding:0 10.5px;gap:5px}
+.ct-body{flex:1;min-height:0;padding:16px 16px 76px;display:flex}
+.ct-chat{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+.ct-files{position:absolute;right:0;top:0;z-index:2;display:flex;align-items:center;gap:4px;height:33px;padding:0 7.5px;border:1px solid #C54B78;border-radius:6px;background:#C54B78;color:#FFFFFF;font-weight:600}
+.ct-badge{min-width:21px;height:21px;border-radius:10.5px;background:#DEE2E6;color:#495057;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:4px;padding:0 7px}
+.ct-thread{flex:1;overflow:auto;padding:32px max(16px,calc((100% - 943px)/2)) 16px;display:flex;flex-direction:column;gap:24px;justify-content:flex-end}
+.ct-in{display:flex;justify-content:flex-end;padding-left:64px}
+.ct-in > div{background:#FFFFFF;border:1px solid #DEE2E6;border-radius:6px;padding:17.5px;line-height:1.5;color:#495057}
+.ct-steps{align-self:flex-start;display:flex;align-items:center;gap:4px;border:0;background:none;padding:0;font-style:italic;color:#6C757D;line-height:1.2}
+.ct-out{display:flex;flex-direction:column;gap:8px;color:#495057;line-height:1.5}
+.ct-out p{padding:0 17.5px}
+.ct-out .cm-banner{margin:2px 0 0}
+.ct-hint{font-size:13px;color:#6C757D;text-align:center;border:1px dashed #ADB5BD;border-radius:6px;padding:10px 12px}
+.cm-banner{align-items:flex-start;gap:7px;padding:10.5px;border-radius:6px;font-size:14px;line-height:1.5;margin:0}
+.cm-banner .ic{margin-top:2px}
+.cm-banner > span{flex:1}
+.cm-banner .cm-go,.cm-banner.warn .cm-go,.cm-banner.err .cm-go{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:400;text-decoration:underline;cursor:pointer}
+.ct-foot{align-self:center;width:min(1000px,100%);display:flex;align-items:center;gap:10px;padding:16px;background:#EFF3F8;border:1px solid #DEE2E6;border-radius:6px}
+.ct-foot .input{height:42px;flex:1}
+.ct-send{width:38px;height:38px;padding:0}
+.ct-send:disabled{opacity:.6}
+@media (max-width:760px){.ct-acct{display:none}.ct-status{display:none}}
+/* body text (14px) where Figma moved small text to body */
+.small,.pc-meta,.alt-txt span,.prov > span:last-child > span,.usum-src,.usum-note,.usum-note .lk,
+.srcrow,.pdet-meta,.pdet-none,.walk span,.tbd-note,.opt span,.opt2-h > span:nth-child(2) > span,.pc-other-txt span{font-size:14px}
+
+</style>
+<div class="shell">
+  <aside class="side" aria-label="App navigation" id="side"></aside>
+  <main><div class="topbar"><span>Chat Payment &amp; Usage</span><div class="acct" id="acct"></div></div><div class="body" id="app"></div></main>
+</div>
+<div class="pbar-proto" id="proto" role="region" aria-label="Prototype controls"></div>
+<div id="drawerRoot"></div><div id="helpRoot"></div><div id="ctip" class="ctip" role="tooltip" hidden></div><div id="modalRoot"></div><div id="tourRoot"></div><div id="toastRoot"></div>
+<script>
+/* ---------- icons ---------- */
+const ICONS = {"shield": "<path d=\"M12,20.75a.87.87,0,0,1-.28-.05A14.27,14.27,0,0,1,3.29,6.43a.74.74,0,0,1,.61-.69,27.12,27.12,0,0,0,7.79-2.42.75.75,0,0,1,.62,0A27.12,27.12,0,0,0,20.1,5.74a.74.74,0,0,1,.61.69A14.27,14.27,0,0,1,12.28,20.7.87.87,0,0,1,12,20.75ZM4.76,7.11A12.47,12.47,0,0,0,12,19.18,12.47,12.47,0,0,0,19.24,7.11,27.56,27.56,0,0,1,12,4.82,27.56,27.56,0,0,1,4.76,7.11Z\"/>", "wallet": "<path d=\"M19,7.25h-.25V5A1.76,1.76,0,0,0,17,3.25a.67.67,0,0,0-.24,0l-11.9,4-.11,0-.16,0-.17.06-.14,0-.16.09L4,7.57l-.14.12-.11.1-.12.15a.39.39,0,0,0-.08.1,1.62,1.62,0,0,0-.1.18l-.06.11a1.87,1.87,0,0,0-.07.22.45.45,0,0,1,0,.11,1.87,1.87,0,0,0,0,.34V19A1.76,1.76,0,0,0,5,20.75H19A1.76,1.76,0,0,0,20.75,19V9A1.76,1.76,0,0,0,19,7.25ZM17.08,4.76a.26.26,0,0,1,.17.24V7.25H9.62ZM19.25,19a.25.25,0,0,1-.25.25H5A.25.25,0,0,1,4.75,19V9A.25.25,0,0,1,5,8.75H19a.25.25,0,0,1,.25.25Z\"/><circle cx=\"16.5\" cy=\"14\" r=\"1.25\"/>", "times": "<path d=\"M13.06,12l4.42-4.42a.75.75,0,1,0-1.06-1.06L12,10.94,7.58,6.52A.75.75,0,0,0,6.52,7.58L10.94,12,6.52,16.42a.75.75,0,0,0,0,1.06.75.75,0,0,0,1.06,0L12,13.06l4.42,4.42a.75.75,0,0,0,1.06,0,.75.75,0,0,0,0-1.06Z\"/>", "check": "<path d=\"M9,18.25A.74.74,0,0,1,8.47,18l-5-5A.75.75,0,1,1,4.53,12L9,16.44,19.47,6A.75.75,0,0,1,20.53,7l-11,11A.74.74,0,0,1,9,18.25Z\"/>", "external-link": "<path d=\"M18,20.75H6A2.75,2.75,0,0,1,3.25,18V6A2.75,2.75,0,0,1,6,3.25h6a.75.75,0,0,1,0,1.5H6A1.25,1.25,0,0,0,4.75,6V18A1.25,1.25,0,0,0,6,19.25H18A1.25,1.25,0,0,0,19.25,18V12a.75.75,0,0,1,1.5,0v6A2.75,2.75,0,0,1,18,20.75Z\"/><path d=\"M20,8.75A.76.76,0,0,1,19.25,8V4.75H16a.75.75,0,0,1,0-1.5h4a.76.76,0,0,1,.75.75V8A.76.76,0,0,1,20,8.75Z\"/><path d=\"M13.5,11.25A.74.74,0,0,1,13,11,.75.75,0,0,1,13,10l6.5-6.5a.75.75,0,1,1,1.06,1.06L14,11A.74.74,0,0,1,13.5,11.25Z\"/>", "chevron-down": "<path d=\"M12,15.25a.74.74,0,0,1-.53-.22l-5-5A.75.75,0,0,1,7.53,9L12,13.44,16.47,9A.75.75,0,0,1,17.53,10l-5,5A.74.74,0,0,1,12,15.25Z\"/>", "exclamation-circle": "<path d=\"M12,21a9,9,0,1,1,9-9A9,9,0,0,1,12,21ZM12,4.5A7.5,7.5,0,1,0,19.5,12,7.5,7.5,0,0,0,12,4.5Z\"/><path d=\"M12,13a.76.76,0,0,1-.75-.75V8.75a.75.75,0,0,1,1.5,0v3.5A.76.76,0,0,1,12,13Z\"/><path d=\"M12,16a.76.76,0,0,1-.75-.75v-.5a.75.75,0,0,1,1.5,0v.5A.76.76,0,0,1,12,16Z\"/>", "bell": "<path d=\"M20.53,16.25c-.09,0-2.11-.36-2.11-6.25C18.42,5.84,16,3.25,12,3.25S5.58,5.84,5.58,10c0,6-2.09,6.25-2.08,6.25a.75.75,0,0,0,0,1.5H8.33a3.74,3.74,0,0,0,7.34,0h4.84a.75.75,0,0,0,0-1.5Zm-8.53,3a2.24,2.24,0,0,1-2.11-1.5h4.22A2.24,2.24,0,0,1,12,19.25Zm-6.24-3c.72-1.09,1.32-3,1.32-6.25S8.88,4.75,12,4.75,16.92,6.66,16.92,10s.6,5.16,1.32,6.25Z\"/>", "home": "<path d=\"M20,11.75a.74.74,0,0,1-.45-.15L12,5.94,4.45,11.6a.75.75,0,0,1-.9-1.2l8-6a.75.75,0,0,1,.9,0l8,6a.75.75,0,0,1,.15,1A.74.74,0,0,1,20,11.75Z\"/><path d=\"M18,19.75H6A.76.76,0,0,1,5.25,19V9.5a.75.75,0,0,1,1.5,0v8.75h10.5V9.5a.75.75,0,0,1,1.5,0V19A.76.76,0,0,1,18,19.75Z\"/><path d=\"M14,19.75a.76.76,0,0,1-.75-.75V12.75h-2.5V19a.75.75,0,0,1-1.5,0V12a.76.76,0,0,1,.75-.75h4a.76.76,0,0,1,.75.75v7A.76.76,0,0,1,14,19.75Z\"/>", "share-alt": "<path d=\"M17.5,14.25a3.24,3.24,0,0,0-2.62,1.35L9.59,13a3.39,3.39,0,0,0,.16-1,3.39,3.39,0,0,0-.16-1L14.88,8.4a3.23,3.23,0,1,0-.63-1.9A2.94,2.94,0,0,0,14.3,7L8.83,9.75a3.19,3.19,0,0,0-2.33-1,3.25,3.25,0,0,0,0,6.5,3.19,3.19,0,0,0,2.33-1L14.3,17a2.94,2.94,0,0,0-.05.51,3.25,3.25,0,1,0,3.25-3.25Zm0-9.5A1.75,1.75,0,1,1,15.75,6.5,1.76,1.76,0,0,1,17.5,4.75Zm-11,9A1.75,1.75,0,1,1,8.25,12,1.76,1.76,0,0,1,6.5,13.75Zm11,5.5a1.75,1.75,0,1,1,1.75-1.75A1.76,1.76,0,0,1,17.5,19.25Z\"/>", "chart-bar": "<path d=\"M4.5,20.25a.76.76,0,0,1-.75-.75V4.5a.75.75,0,0,1,1.5,0v15A.76.76,0,0,1,4.5,20.25Z\"/><path d=\"M19.5,20.25H4.5a.75.75,0,0,1,0-1.5h15a.75.75,0,0,1,0,1.5Z\"/><path d=\"M8,16.75A.76.76,0,0,1,7.25,16V12a.75.75,0,0,1,1.5,0v4A.76.76,0,0,1,8,16.75Z\"/><path d=\"M11.5,16.75a.76.76,0,0,1-.75-.75V8a.75.75,0,0,1,1.5,0v8A.76.76,0,0,1,11.5,16.75Z\"/><path d=\"M15,16.75a.76.76,0,0,1-.75-.75V12a.75.75,0,0,1,1.5,0v4A.76.76,0,0,1,15,16.75Z\"/><path d=\"M18.5,16.75a.76.76,0,0,1-.75-.75V8a.75.75,0,0,1,1.5,0v8A.76.76,0,0,1,18.5,16.75Z\"/>", "plus": "<path d=\"M12.75,11.25V5a.75.75,0,0,0-1.5,0v6.25H5a.75.75,0,0,0,0,1.5h6.25V19a.76.76,0,0,0,.75.75.75.75,0,0,0,.75-.75V12.75H19a.75.75,0,0,0,.75-.75.76.76,0,0,0-.75-.75Z\"/>", "search": "<path d=\"M10.77,18.3a7.53,7.53,0,1,1,7.53-7.53A7.53,7.53,0,0,1,10.77,18.3Zm0-13.55a6,6,0,1,0,6,6A6,6,0,0,0,10.77,4.75Z\"/><path d=\"M20,20.75a.74.74,0,0,1-.53-.22L15.34,16.4a.75.75,0,0,1,1.06-1.06l4.13,4.13a.75.75,0,0,1,0,1.06A.74.74,0,0,1,20,20.75Z\"/>", "question-circle": "<path d=\"M12,3C7.04,3,3,7.04,3,12s4.04,9,9,9,9-4.04,9-9S16.96,3,12,3Zm0,16.5c-4.14,0-7.5-3.36-7.5-7.5s3.36-7.5,7.5-7.5,7.5,3.36,7.5,7.5-3.36,7.5-7.5,7.5Zm2.3-11.8c.61,.61,.95,1.43,.95,2.3s-.34,1.68-.95,2.3c-.43,.43-.97,.73-1.55,.86v.34c0,.41-.34,.75-.75,.75s-.75-.34-.75-.75v-1c0-.41,.34-.75,.75-.75,.47,0,.91-.18,1.24-.51,.33-.33,.51-.77,.51-1.24s-.18-.91-.51-1.24c-.66-.66-1.81-.66-2.47,0-.33,.33-.51,.77-.51,1.24,0,.41-.34,.75-.75,.75s-.75-.34-.75-.75c0-.87,.34-1.68,.95-2.3,1.23-1.23,3.37-1.23,4.6,0Zm-1.3,8.55c0,.55-.45,1-1,1s-1-.45-1-1,.45-1,1-1,1,.45,1,1Z\"/>", "angle-left": "<path d=\"M13.75,16.25a.74.74,0,0,1-.53-.22l-3.5-3.5a.75.75,0,0,1,0-1.06L13.22,8A.75.75,0,0,1,14.28,9l-3,3,3,3a.75.75,0,0,1,0,1.06A.74.74,0,0,1,13.75,16.25Z\"/>", "info-circle": "<path d=\"M12,16.75a.76.76,0,0,1-.75-.75V11a.75.75,0,0,1,1.5,0v5A.76.76,0,0,1,12,16.75Z\"/><path d=\"M12,9.25a.76.76,0,0,1-.75-.75V8a.75.75,0,0,1,1.5,0v.5A.76.76,0,0,1,12,9.25Z\"/><path d=\"M12,21a9,9,0,1,1,9-9A9,9,0,0,1,12,21ZM12,4.5A7.5,7.5,0,1,0,19.5,12,7.5,7.5,0,0,0,12,4.5Z\"/>", "exclamation-triangle": "<g id=\"_Path_\" data-name=\"&lt;Path&gt;\"><path d=\"M20,18.75H4a.76.76,0,0,1-.65-.37.77.77,0,0,1,0-.75l8-14a.78.78,0,0,1,1.3,0l8,14a.77.77,0,0,1,0,.75A.76.76,0,0,1,20,18.75ZM5.29,17.25H18.71L12,5.51Z\"/><path d=\"M12,13.25a.76.76,0,0,1-.75-.75V9a.75.75,0,0,1,1.5,0v3.5A.76.76,0,0,1,12,13.25Z\"/><path d=\"M12,16.25a.76.76,0,0,1-.75-.75V15a.75.75,0,0,1,1.5,0v.5A.76.76,0,0,1,12,16.25Z\"/>", "times-circle": "<path d=\"M12,21a9,9,0,1,1,9-9A9,9,0,0,1,12,21ZM12,4.5A7.5,7.5,0,1,0,19.5,12,7.5,7.5,0,0,0,12,4.5Z\"/><path d=\"M9,15.75a.74.74,0,0,1-.53-.22.75.75,0,0,1,0-1.06l6-6a.75.75,0,0,1,1.06,1.06l-6,6A.74.74,0,0,1,9,15.75Z\"/><path d=\"M15,15.75a.74.74,0,0,1-.53-.22l-6-6A.75.75,0,0,1,9.53,8.47l6,6a.75.75,0,0,1,0,1.06A.74.74,0,0,1,15,15.75Z\"/>", "copy": "<path d=\"M19.53,8,14,2.47a.75.75,0,0,0-.53-.22H11A2.75,2.75,0,0,0,8.25,5V6.25H7A2.75,2.75,0,0,0,4.25,9V19A2.75,2.75,0,0,0,7,21.75h7A2.75,2.75,0,0,0,16.75,19V17.75H17A2.75,2.75,0,0,0,19.75,15V8.5A.75.75,0,0,0,19.53,8ZM14.25,4.81l2.94,2.94H14.25Zm1,14.19A1.25,1.25,0,0,1,14,20.25H7A1.25,1.25,0,0,1,5.75,19V9A1.25,1.25,0,0,1,7,7.75H8.25V15A2.75,2.75,0,0,0,11,17.75h4.25ZM17,16.25H11A1.25,1.25,0,0,1,9.75,15V5A1.25,1.25,0,0,1,11,3.75h1.75V8.5a.76.76,0,0,0,.75.75h4.75V15A1.25,1.25,0,0,1,17,16.25Z\"/>", "calculator": "<path d=\"M15.5,8.25h-7c-.28,0-.5-.22-.5-.5v-1.5c0-.28,.22-.5,.5-.5h7c.28,0,.5,.22,.5,.5v1.5c0,.28-.22,.5-.5,.5Zm.5,3v-1c0-.28-.22-.5-.5-.5h-1c-.28,0-.5,.22-.5,.5v1c0,.28,.22,.5,.5,.5h1c.28,0,.5-.22,.5-.5Zm-6,0v-1c0-.28-.22-.5-.5-.5h-1c-.28,0-.5,.22-.5,.5v1c0,.28,.22,.5,.5,.5h1c.28,0,.5-.22,.5-.5Zm3,0v-1c0-.28-.22-.5-.5-.5h-1c-.28,0-.5,.22-.5,.5v1c0,.28,.22,.5,.5,.5h1c.28,0,.5-.22,.5-.5Zm3,3.25v-1c0-.28-.22-.5-.5-.5h-1c-.28,0-.5,.22-.5,.5v1c0,.28,.22,.5,.5,.5h1c.28,0,.5-.22,.5-.5Zm-6,0v-1c0-.28-.22-.5-.5-.5h-1c-.28,0-.5,.22-.5,.5v1c0,.28,.22,.5,.5,.5h1c.28,0,.5-.22,.5-.5Zm3,0v-1c0-.28-.22-.5-.5-.5h-1c-.28,0-.5,.22-.5,.5v1c0,.28,.22,.5,.5,.5h1c.28,0,.5-.22,.5-.5Zm3,3.25v-1c0-.28-.22-.5-.5-.5h-1c-.28,0-.5,.22-.5,.5v1c0,.28,.22,.5,.5,.5h1c.28,0,.5-.22,.5-.5Zm-3,0v-1c0-.28-.22-.5-.5-.5h-4c-.28,0-.5,.22-.5,.5v1c0,.28,.22,.5,.5,.5h4c.28,0,.5-.22,.5-.5Zm6.25,1.75V4.5c0-1.24-1.01-2.25-2.25-2.25H7c-1.24,0-2.25,1.01-2.25,2.25v15c0,1.24,1.01,2.25,2.25,2.25h10c1.24,0,2.25-1.01,2.25-2.25Zm-2.25-15.75c.41,0,.75,.34,.75,.75v15c0,.41-.34,.75-.75,.75H7c-.41,0-.75-.34-.75-.75V4.5c0-.41,.34-.75,.75-.75h10Z\"/>", "folder": "<path d=\"M17.5,19.25H6.5A2.75,2.75,0,0,1,3.75,16.5v-9A2.75,2.75,0,0,1,6.5,4.75H9A.77.77,0,0,1,9.57,5l2.77,3.24H17.5A2.75,2.75,0,0,1,20.25,11v5.5A2.75,2.75,0,0,1,17.5,19.25Zm-11-13A1.25,1.25,0,0,0,5.25,7.5v9A1.25,1.25,0,0,0,6.5,17.75h11a1.25,1.25,0,0,0,1.25-1.25V11A1.25,1.25,0,0,0,17.5,9.75H12a.77.77,0,0,1-.57-.26L8.66,6.25Z\"/>", "chart-line": "<path d=\"M4.5,20.25a.76.76,0,0,1-.75-.75V4.5a.75.75,0,0,1,1.5,0v15A.76.76,0,0,1,4.5,20.25Z\"/><path d=\"M19.5,20.25H4.5a.75.75,0,0,1,0-1.5h15a.75.75,0,0,1,0,1.5Z\"/><path d=\"M14,14.75a.74.74,0,0,1-.53-.22L11,12.06,8.53,14.53a.75.75,0,0,1-1.06-1.06l3-3a.75.75,0,0,1,1.06,0L14,12.94l3.47-3.47a.75.75,0,0,1,1.06,1.06l-4,4A.74.74,0,0,1,14,14.75Z\"/><path d=\"M18.5,13.84a.76.76,0,0,1-.75-.75V10.25H15a.75.75,0,0,1,0-1.5h3.5a.76.76,0,0,1,.75.75v3.59A.76.76,0,0,1,18.5,13.84Z\"/>", "arrow-right": "<path d=\"M13,18.75a.74.74,0,0,1-.53-.22.75.75,0,0,1,0-1.06L17.94,12,12.47,6.53a.75.75,0,0,1,1.06-1.06l6,6a.75.75,0,0,1,0,1.06l-6,6A.74.74,0,0,1,13,18.75Z\"/><path d=\"M19,12.75H5a.75.75,0,0,1,0-1.5H19a.75.75,0,0,1,0,1.5Z\"/>", "sort-alt": "<path d=\"M10.5,8.25c-.19,0-.38-.07-.53-.22l-1.97-1.97-1.97,1.97c-.29,.29-.77,.29-1.06,0s-.29-.77,0-1.06l2.5-2.5c.29-.29,.77-.29,1.06,0l2.5,2.5c.29,.29,.29,.77,0,1.06-.15,.15-.34,.22-.53,.22Z\"/>\n  <path d=\"M8,19.75c-.41,0-.75-.34-.75-.75V5c0-.41,.34-.75,.75-.75s.75,.34,.75,.75v14c0,.41-.34,.75-.75,.75Z\"/>\n  <path d=\"M16,19.75c-.19,0-.38-.07-.53-.22l-2.5-2.5c-.29-.29-.29-.77,0-1.06s.77-.29,1.06,0l1.97,1.97,1.97-1.97c.29-.29,.77-.29,1.06,0s.29,.77,0,1.06l-2.5,2.5c-.15,.15-.34,.22-.53,.22Z\"/>\n  <path d=\"M16,19.75c-.41,0-.75-.34-.75-.75V5c0-.41,.34-.75,.75-.75s.75,.34,.75,.75v14c0,.41-.34,.75-.75,.75Z\"/>", "angle-down": "<path d=\"M12,14.5a.74.74,0,0,1-.53-.22L8,10.78A.75.75,0,0,1,9,9.72l3,3,3-3A.75.75,0,0,1,16,10.78l-3.5,3.5A.74.74,0,0,1,12,14.5Z\"/>", "angle-right": "<path d=\"M10.25,16.25A.74.74,0,0,1,9.72,16a.75.75,0,0,1,0-1.06l3-3-3-3A.75.75,0,0,1,10.78,8l3.5,3.5a.75.75,0,0,1,0,1.06L10.78,16A.74.74,0,0,1,10.25,16.25Z\"/>", "calendar": "<path d=\"M17,4.25H15.75V3a.75.75,0,0,0-1.5,0V4.25H9.75V3a.75.75,0,0,0-1.5,0V4.25H7A2.75,2.75,0,0,0,4.25,7V18A2.75,2.75,0,0,0,7,20.75H17A2.75,2.75,0,0,0,19.75,18V7A2.75,2.75,0,0,0,17,4.25ZM7,5.75H8.25V7a.75.75,0,0,0,1.5,0V5.75h4.5V7a.75.75,0,0,0,1.5,0V5.75H17A1.25,1.25,0,0,1,18.25,7V9.75H5.75V7A1.25,1.25,0,0,1,7,5.75Zm10,13.5H7A1.25,1.25,0,0,1,5.75,18V11.25h12.5V18A1.25,1.25,0,0,1,17,19.25Z\"/>", "download": "<path d=\"M18.22,20.75H5.78A2.64,2.64,0,0,1,3.25,18V15a.75.75,0,0,1,1.5,0v3a1.16,1.16,0,0,0,1,1.25H18.22a1.16,1.16,0,0,0,1-1.25V15a.75.75,0,0,1,1.5,0v3A2.64,2.64,0,0,1,18.22,20.75Z\"/><path d=\"M12,15.75a.74.74,0,0,1-.53-.22l-4-4a.75.75,0,0,1,1.06-1.06L12,13.94l3.47-3.47a.75.75,0,0,1,1.06,1.06l-4,4A.74.74,0,0,1,12,15.75Z\"/><path d=\"M12,15.75a.76.76,0,0,1-.75-.75V4a.75.75,0,0,1,1.5,0V15A.76.76,0,0,1,12,15.75Z\"/>", "arrow-up": "<path d=\"M18,11.75a.74.74,0,0,1-.53-.22L12,6.06,6.53,11.53a.75.75,0,0,1-1.06-1.06l6-6a.75.75,0,0,1,1.06,0l6,6a.75.75,0,0,1,0,1.06A.74.74,0,0,1,18,11.75Z\"/><path d=\"M12,19.75a.76.76,0,0,1-.75-.75V5a.75.75,0,0,1,1.5,0V19A.76.76,0,0,1,12,19.75Z\"/>", "arrow-down": "<path d=\"M12,19.75a.74.74,0,0,1-.53-.22l-6-6a.75.75,0,0,1,1.06-1.06L12,17.94l5.47-5.47a.75.75,0,0,1,1.06,1.06l-6,6A.74.74,0,0,1,12,19.75Z\"/><path d=\"M12,19.75a.76.76,0,0,1-.75-.75V5a.75.75,0,0,1,1.5,0V19A.76.76,0,0,1,12,19.75Z\"/>"};
+Object.assign(ICONS, {
+  'usage-line': '<g transform="scale(1.714286)" fill="currentColor"><path d="M.64 14a.64.64 0 0 1-.64-.64V.64a.64.64 0 0 1 1.27 0v12.72a.64.64 0 0 1-.63.64z"/><path d="M13.36 14H.64a.64.64 0 0 1 0-1.27h12.72a.64.64 0 0 1 0 1.27z"/><path d="M8.7 9.33a.63.63 0 0 1-.45-.19L6.15 7.05 4.05 9.15a.64.64 0 0 1-.9-.9L5.7 5.7a.64.64 0 0 1 .9 0l2.1 2.1 2.94-2.95a.64.64 0 0 1 .9.9L9.15 9.15a.63.63 0 0 1-.45.18z"/><path d="M12.52 8.56a.64.64 0 0 1-.64-.64V5.51H9.55a.64.64 0 0 1 0-1.27h2.97a.64.64 0 0 1 .64.64v3.05a.64.64 0 0 1-.64.63z"/></g>',
+  'wallet-nav': '<g transform="scale(1.142857)" fill="currentColor"><path d="M16.63 6.34h-.22V4.37a1.54 1.54 0 0 0-1.53-1.53c-.07-.01-.14-.01-.21 0L4.25 6.34H4.02l-.15.05h-.12l-.14.08-.1.15-.13.1-.1.09-.1.13-.07.09-.09.16-.05.1a1.5 1.5 0 0 0-.06.19v.1a1.6 1.6 0 0 0 0 .3v8.75a1.53 1.53 0 0 0 1.47 1.53h12.25a1.54 1.54 0 0 0 1.53-1.53V7.87a1.54 1.54 0 0 0-1.53-1.53zm-1.68-2.18a.22.22 0 0 1 .14.21v1.97H8.42l6.53-2.18zm1.89 12.46a.22.22 0 0 1-.22.22H4.38a.22.22 0 0 1-.22-.22V7.87a.22.22 0 0 1 .22-.22h12.25a.22.22 0 0 1 .22.22v8.75z"/><circle cx="14.44" cy="12.25" r="1.09"/></g>',
+  experiment: '<path transform="scale(1.714286)" fill="currentColor" d="M2.92 12.25c-.5 0-.85-.22-1.06-.66-.21-.44-.16-.85.15-1.24l3.24-3.94v-3.5h-.58a.56.56 0 0 1-.42-.17.56.56 0 0 1-.17-.41c0-.17.06-.31.17-.42a.56.56 0 0 1 .42-.17h4.67c.16 0 .3.06.41.17.11.11.17.25.17.42 0 .16-.06.3-.17.41a.56.56 0 0 1-.41.17h-.58v3.5l3.24 3.94c.31.38.36.79.15 1.24-.21.44-.56.66-1.06.66H2.92zm1.16-1.75h5.84L7.93 8.17H6.07L4.08 10.5zm-1.16.58h8.16L7.58 6.83V2.92H6.42v3.91l-3.5 4.25z"/>',
+  history: '<g transform="scale(1.3333)" fill="currentColor"><path d="M13.54 4.56a6.28 6.28 0 0 0-8.88 0l-.91.91V3.29a.56.56 0 0 0-1.13 0v3.55c0 .31.25.57.56.57h3.57a.56.56 0 0 0 0-1.13H4.5l.95-.93a5.12 5.12 0 0 1 7.29 0c4.64 5.02-2.25 11.93-7.29 7.29a.56.56 0 0 0-.8.8 6.28 6.28 0 0 0 8.88-8.88z"/><path d="M9 5.81a.57.57 0 0 0-.56.56V9c0 .15.06.29.16.4l1.9 1.85a.56.56 0 0 0 .75-.75L9.54 8.79V6.38A.56.56 0 0 0 9 5.81z"/></g>',
+  play: '<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M7.5 5v14c0 .6.6.9 1.1.6l10.5-7c.4-.3.4-.9 0-1.2L8.6 4.4c-.5-.3-1.1 0-1.1.6z"/>',
+  'file-o': '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></g>',
+  video: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10.5l6-3.5v10l-6-3.5z"/></g>',
+  envelope: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></g>',
+  comment: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/>',
+  'chevron-right': '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>',
+  'chevron-left': '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/>',
+  flask: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></g>',
+  key: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L19 4M16 7l2.5 2.5M13.5 9.5L15.5 11.5"/></g>',
+  coins: '<g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="9" cy="7" rx="6" ry="2.6"/><path d="M3 7v4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V7"/><path d="M9 16.2c.9 1.5 3.3 2.4 6 2.4 3.3 0 6-1.2 6-2.6v-4c0-1.2-1.8-2.2-4.3-2.5"/></g>',
+  swap: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></g>',
+  dots: '<g fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g>',
+  receipt: '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></g>',
+  'chat-pay': '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h8"/><path d="M8 13h5"/><path d="M14 18h-1l-5 3v-3h-2a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4"/><path d="M21 15h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5"/><path d="M19 21v1m0-8v1"/></g>',
+  lock: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g>',
+  compass: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></g>',
+});
+const icon = (n, s = 18) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const LOGO = `<svg class="logo-svg" width="149" height="16" viewBox="0 0 149 16" fill="#224063" role="img" aria-label="iCloudBiofoundry" xmlns="http://www.w3.org/2000/svg"><path d="M141.562 5.32046L143.384 10.065L145.149 5.32046H144.031V3.84277H148.04V5.32046H146.802L142.657 15.9998H139.861V14.562H141.514L142.513 12.0939L139.765 5.32046H138.359V3.84277H142.561V5.32046H141.562Z"/><path d="M134.026 8.86448V10.7655H135.855V12.2352H130.703V10.7655H132.388V5.31803H130.703V3.84034H133.698V5.74137C134.034 4.99054 134.449 4.46869 134.944 4.17582C135.445 3.87762 136.159 3.72852 137.085 3.72852H137.461V5.39791H137.101C136.207 5.39791 135.541 5.51506 135.104 5.74936C134.668 5.98366 134.377 6.33777 134.234 6.81169C134.095 7.28562 134.026 7.96988 134.026 8.86448Z"/><path d="M130.139 10.7677V12.2374H126.984V11.0073C126.143 11.9232 125.139 12.3811 123.973 12.3811C123.163 12.3811 122.447 12.1921 121.824 11.814C121.206 11.4306 120.725 10.9114 120.378 10.2565C120.038 9.60149 119.867 8.87729 119.867 8.08387C119.867 7.27447 120.048 6.52897 120.41 5.84736C120.778 5.16576 121.284 4.62528 121.928 4.2259C122.572 3.8212 123.27 3.61885 124.021 3.61885C124.564 3.61885 125.078 3.72801 125.562 3.94634C126.052 4.16466 126.526 4.50813 126.984 4.97673V1.65392H125.363V0.200195H128.621V10.7677H130.139ZM124.284 10.9114C124.795 10.9114 125.256 10.7757 125.666 10.5041C126.076 10.2325 126.398 9.87041 126.633 9.41778C126.867 8.96516 126.984 8.48058 126.984 7.96406C126.984 7.4422 126.867 6.96562 126.633 6.53429C126.398 6.10296 126.073 5.76216 125.658 5.51189C125.243 5.26161 124.774 5.13648 124.252 5.13648C123.746 5.13648 123.294 5.27226 122.894 5.54384C122.5 5.81009 122.189 6.16687 121.96 6.61417C121.731 7.05614 121.616 7.53007 121.616 8.03594C121.616 8.57909 121.734 9.06899 121.968 9.50564C122.202 9.9423 122.522 10.2858 122.926 10.536C123.331 10.7863 123.784 10.9114 124.284 10.9114Z"/><path d="M117.531 6.58804V10.7655H118.937V12.2352H115.878V6.69188C115.878 6.16471 115.801 5.78663 115.646 5.55766C115.497 5.32868 115.25 5.21419 114.904 5.21419C114.169 5.21419 113.343 5.57629 112.427 6.30049V10.7655H113.873V12.2352H109.32V10.7655H110.798V5.31803H109.32V3.84034H112.427V4.85475C113.455 4.10393 114.422 3.72852 115.327 3.72852C116.078 3.72852 116.632 3.96015 116.988 4.42343C117.35 4.8867 117.531 5.60824 117.531 6.58804Z"/><path d="M103.053 10.9437C103.793 10.9437 104.595 10.5842 105.457 9.86536V5.32046H103.971V3.84277H107.111V10.7679H108.548V12.2376H105.457V11.2712C104.488 12.0113 103.567 12.3814 102.693 12.3814C101.905 12.3814 101.322 12.1471 100.944 11.6785C100.571 11.2099 100.385 10.4325 100.385 9.34617V5.32046H99.2109V3.84277H102.039V9.68963C102.039 10.121 102.116 10.4378 102.27 10.6401C102.43 10.8425 102.691 10.9437 103.053 10.9437Z"/><path d="M98.0448 8.05221C98.0448 8.86694 97.8504 9.61244 97.4617 10.2887C97.073 10.965 96.5431 11.5002 95.8722 11.8942C95.2012 12.2883 94.4584 12.4853 93.6437 12.4853C92.8023 12.4853 92.0435 12.2883 91.3672 11.8942C90.6909 11.5002 90.1638 10.965 89.7857 10.2887C89.4129 9.61244 89.2266 8.86694 89.2266 8.05221C89.2266 7.20021 89.4129 6.43873 89.7857 5.76778C90.1638 5.09683 90.6883 4.57232 91.3592 4.19424C92.0302 3.81084 92.7917 3.61914 93.6437 3.61914C94.469 3.61914 95.2172 3.82149 95.8881 4.22619C96.5591 4.62557 97.0863 5.16339 97.4697 5.83967C97.8531 6.51594 98.0448 7.25346 98.0448 8.05221ZM93.6437 10.8798C94.1336 10.8798 94.5835 10.752 94.9935 10.4964C95.4036 10.2408 95.7231 9.89732 95.952 9.466C96.181 9.03467 96.2955 8.56341 96.2955 8.05221C96.2955 7.55166 96.181 7.08572 95.952 6.65439C95.7231 6.22307 95.4036 5.87694 94.9935 5.61602C94.5835 5.34977 94.1282 5.21664 93.6277 5.21664C93.1378 5.21664 92.6878 5.34711 92.2778 5.60803C91.8678 5.86363 91.5456 6.20976 91.3113 6.64641C91.077 7.08306 90.9599 7.55166 90.9599 8.05221C90.9599 8.55276 91.077 9.02136 91.3113 9.45801C91.5456 9.89466 91.8704 10.2408 92.2858 10.4964C92.7011 10.752 93.1538 10.8798 93.6437 10.8798Z"/><path d="M88.0627 3.7147V1.70185H83.5497V5.27226H87.4396V6.77392H83.5497V10.7357H85.0833V12.2374H80.2109V10.7357H81.7286V1.70185H80.2109V0.200195H89.5483V3.7147H88.0627Z"/><path d="M79.2948 8.05221C79.2948 8.86694 79.1004 9.61244 78.7117 10.2887C78.323 10.965 77.7931 11.5002 77.1222 11.8942C76.4512 12.2883 75.7084 12.4853 74.8937 12.4853C74.0523 12.4853 73.2935 12.2883 72.6172 11.8942C71.9409 11.5002 71.4138 10.965 71.0357 10.2887C70.6629 9.61244 70.4766 8.86694 70.4766 8.05221C70.4766 7.20021 70.6629 6.43873 71.0357 5.76778C71.4138 5.09683 71.9383 4.57232 72.6092 4.19424C73.2802 3.81084 74.0417 3.61914 74.8937 3.61914C75.719 3.61914 76.4672 3.82149 77.1381 4.22619C77.8091 4.62557 78.3363 5.16339 78.7197 5.83967C79.1031 6.51594 79.2948 7.25346 79.2948 8.05221ZM74.8937 10.8798C75.3836 10.8798 75.8335 10.752 76.2435 10.4964C76.6536 10.2408 76.9731 9.89732 77.202 9.466C77.431 9.03467 77.5455 8.56341 77.5455 8.05221C77.5455 7.55166 77.431 7.08572 77.202 6.65439C76.9731 6.22307 76.6536 5.87694 76.2435 5.61602C75.8335 5.34977 75.3782 5.21664 74.8777 5.21664C74.3878 5.21664 73.9378 5.34711 73.5278 5.60803C73.1178 5.86363 72.7956 6.20976 72.5613 6.64641C72.327 7.08306 72.2099 7.55166 72.2099 8.05221C72.2099 8.55276 72.327 9.02136 72.5613 9.45801C72.7956 9.89466 73.1204 10.2408 73.5358 10.4964C73.9511 10.752 74.4038 10.8798 74.8937 10.8798Z"/><path d="M68.3014 1.01699C68.3014 1.28857 68.2029 1.52287 68.0059 1.71989C67.8088 1.91692 67.5745 2.01543 67.303 2.01543C67.0314 2.01543 66.7998 1.91692 66.6081 1.71989C66.4164 1.52287 66.3205 1.28857 66.3205 1.01699C66.3205 0.745418 66.4164 0.511118 66.6081 0.314093C66.7998 0.117067 67.0314 0.0185547 67.303 0.0185547C67.5852 0.0185547 67.8222 0.114405 68.0139 0.306105C68.2056 0.497805 68.3014 0.734768 68.3014 1.01699ZM69.4836 10.7697V12.2394H65.2422V10.7697H66.5521V5.32226H65.2422V3.84457H68.2056V10.7697H69.4836Z"/><path d="M63.6487 3.30734C63.6487 3.87179 63.5236 4.36968 63.2733 4.801C63.023 5.23233 62.6583 5.56248 62.179 5.79145C62.8553 6.03108 63.3718 6.40649 63.7286 6.91769C64.0907 7.42357 64.2717 8.02529 64.2717 8.72287C64.2717 9.86774 63.8511 10.741 63.0097 11.3428C62.1737 11.9392 60.9197 12.2374 59.2476 12.2374H55.0781V10.7357H56.5638V1.70185H55.0781V0.200195H59.3115C60.7759 0.200195 61.8648 0.455796 62.5784 0.966996C63.2919 1.4782 63.6487 2.25831 63.6487 3.30734ZM61.8515 3.40319C61.8515 2.83874 61.6518 2.4154 61.2525 2.13317C60.8531 1.84562 60.2886 1.70185 59.5591 1.70185H58.369V5.21635H59.5751C61.0927 5.21635 61.8515 4.61196 61.8515 3.40319ZM62.4266 8.69092C62.4266 8.02529 62.1897 7.53007 61.7157 7.20524C61.2471 6.87509 60.5176 6.71002 59.5272 6.71002H58.369V10.7357H59.0879C59.8067 10.7357 60.3978 10.6931 60.8611 10.6079C61.3244 10.5174 61.6998 10.3257 61.9873 10.0328C62.2802 9.73462 62.4266 9.28732 62.4266 8.69092Z"/><path d="M54.5454 10.7677V12.2374H51.3903V11.0073C50.549 11.9232 49.5452 12.3811 48.379 12.3811C47.5696 12.3811 46.8534 12.1921 46.2304 11.814C45.6127 11.4306 45.1308 10.9114 44.7846 10.2565C44.4438 9.60149 44.2734 8.87729 44.2734 8.08387C44.2734 7.27447 44.4545 6.52897 44.8166 5.84736C45.184 5.16576 45.6899 4.62528 46.3342 4.2259C46.9785 3.8212 47.6761 3.61885 48.4269 3.61885C48.9701 3.61885 49.484 3.72801 49.9685 3.94634C50.4584 4.16466 50.9324 4.50813 51.3903 4.97673V1.65392H49.7688V0.200195H53.0277V10.7677H54.5454ZM48.6905 10.9114C49.2017 10.9114 49.6623 10.7757 50.0724 10.5041C50.4824 10.2325 50.8046 9.87041 51.0389 9.41778C51.2732 8.96516 51.3903 8.48058 51.3903 7.96406C51.3903 7.4422 51.2732 6.96562 51.0389 6.53429C50.8046 6.10296 50.4797 5.76216 50.0644 5.51189C49.649 5.26161 49.1804 5.13648 48.6586 5.13648C48.1527 5.13648 47.7001 5.27226 47.3007 5.54384C46.9067 5.81009 46.5951 6.16687 46.3662 6.61417C46.1372 7.05614 46.0227 7.53007 46.0227 8.03594C46.0227 8.57909 46.1399 9.06899 46.3742 9.50564C46.6085 9.9423 46.928 10.2858 47.3327 10.536C47.7374 10.7863 48.19 10.9114 48.6905 10.9114Z"/><path d="M37.7951 10.9437C38.5353 10.9437 39.3367 10.5842 40.1994 9.86536V5.32046H38.7137V3.84277H41.8528V10.7679H43.2905V12.2376H40.1994V11.2712C39.2302 12.0113 38.309 12.3814 37.4357 12.3814C36.6476 12.3814 36.0645 12.1471 35.6864 11.6785C35.3137 11.2099 35.1273 10.4325 35.1273 9.34617V5.32046H33.9531V3.84277H36.7807V9.68963C36.7807 10.121 36.8579 10.4378 37.0123 10.6401C37.1721 10.8425 37.433 10.9437 37.7951 10.9437Z"/><path d="M32.787 8.05221C32.787 8.86694 32.5926 9.61244 32.2039 10.2887C31.8151 10.965 31.2853 11.5002 30.6144 11.8942C29.9434 12.2883 29.2006 12.4853 28.3858 12.4853C27.5445 12.4853 26.7857 12.2883 26.1094 11.8942C25.4331 11.5002 24.906 10.965 24.5279 10.2887C24.1551 9.61244 23.9688 8.86694 23.9688 8.05221C23.9688 7.20021 24.1551 6.43873 24.5279 5.76778C24.906 5.09683 25.4305 4.57232 26.1014 4.19424C26.7724 3.81084 27.5338 3.61914 28.3858 3.61914C29.2112 3.61914 29.9594 3.82149 30.6303 4.22619C31.3013 4.62557 31.8285 5.16339 32.2119 5.83967C32.5953 6.51594 32.787 7.25346 32.787 8.05221ZM28.3858 10.8798C28.8757 10.8798 29.3257 10.752 29.7357 10.4964C30.1458 10.2408 30.4653 9.89732 30.6942 9.466C30.9232 9.03467 31.0377 8.56341 31.0377 8.05221C31.0377 7.55166 30.9232 7.08572 30.6942 6.65439C30.4653 6.22307 30.1458 5.87694 29.7357 5.61602C29.3257 5.34977 28.8704 5.21664 28.3699 5.21664C27.88 5.21664 27.43 5.34711 27.02 5.60803C26.61 5.86363 26.2878 6.20976 26.0535 6.64641C25.8192 7.08306 25.702 7.55166 25.702 8.05221C25.702 8.55276 25.8192 9.02136 26.0535 9.45801C26.2878 9.89466 26.6126 10.2408 27.028 10.4964C27.4433 10.752 27.8959 10.8798 28.3858 10.8798Z"/><path d="M22.8233 10.7677V12.2374H18.4062V10.7677H19.8919V1.65392H18.4062V0.200195H21.5453V10.7677H22.8233Z"/><path d="M15.4222 1.52561V0.199688H16.9558V4.05765H15.3903C14.9962 3.28553 14.4557 2.6838 13.7688 2.25248C13.0819 1.82115 12.3284 1.60549 11.5084 1.60549C10.7149 1.60549 10.0067 1.81583 9.38368 2.2365C8.76065 2.65185 8.27342 3.21098 7.92197 3.91388C7.57584 4.61146 7.40278 5.36228 7.40278 6.16636C7.40278 6.99706 7.58383 7.76386 7.94593 8.46676C8.31335 9.16966 8.81657 9.73145 9.45557 10.1521C10.0946 10.5728 10.8055 10.7831 11.5882 10.7831C12.5521 10.7831 13.4041 10.4903 14.1442 9.90451C14.8844 9.31344 15.4249 8.47741 15.7657 7.39643L17.2993 8.21116C16.884 9.55306 16.1491 10.5941 15.0947 11.3343C14.0457 12.0691 12.813 12.4366 11.3965 12.4366C10.2304 12.4366 9.19464 12.1597 8.28939 11.6059C7.38414 11.0467 6.67858 10.2986 6.1727 9.36136C5.67215 8.41884 5.42188 7.38578 5.42188 6.26221C5.42188 5.04278 5.67748 3.95648 6.18868 3.0033C6.7052 2.05013 7.41609 1.31261 8.32134 0.790763C9.22659 0.263588 10.2623 0 11.4285 0C12.2113 0 12.9328 0.130463 13.5931 0.391388C14.2534 0.652313 14.8631 1.03039 15.4222 1.52561Z"/><path d="M3.05922 1.01699C3.05922 1.28857 2.9607 1.52287 2.76368 1.71989C2.56665 1.91692 2.33235 2.01543 2.06078 2.01543C1.7892 2.01543 1.55756 1.91692 1.36586 1.71989C1.17416 1.52287 1.07831 1.28857 1.07831 1.01699C1.07831 0.745418 1.17416 0.511118 1.36586 0.314093C1.55756 0.117067 1.7892 0.0185547 2.06078 0.0185547C2.343 0.0185547 2.57997 0.114405 2.77167 0.306105C2.96337 0.497805 3.05922 0.734768 3.05922 1.01699ZM4.24137 10.7697V12.2394H0V10.7697H1.30995V5.32226H0V3.84457H2.96337V10.7697H4.24137Z"/></svg>`;
+
+/* ---------- data ---------- */
+const PROJECTS = [
+  { name: 'PETase - Site directed evolution', stage: 'Executing', w: 9.0 },
+  { name: 'PAND - De novo protein design', stage: 'In review', w: 3.2 },
+  { name: 'PETase - Reverse transcriptase', stage: 'In design', w: 2.1 },
+  { name: 'PETase - Enzyme retrieval', stage: 'Executing', w: 1.4 },
+  { name: 'PAND - Site directed evolution', stage: 'Executing', w: 0.9 },
+  { name: 'PETase - De novo protein design', stage: 'In design', w: 0.5 },
+  { name: 'PAND - Enzyme retrieval', stage: 'Completed', w: 0.15 },
+  { name: 'Hypothesis name', stage: 'Completed', w: 0 },
+  { name: 'In-silico design name', stage: 'Completed', w: 0 },
+  { name: 'Manual experimental plan name', stage: 'In design', w: 0 },
+];
+const START = new Date('2026-08-01T12:00'), DAYS = 105; // Aug 1 – Nov 13
+const dateOf = d => new Date(START.getTime() + d * 864e5);
+const fmtD = (d, o = { month: 'short', day: 'numeric' }) => d.toLocaleDateString('en-US', o);
+const money = v => '$' + v.toFixed(2);
+// usage amounts: cents or whole dollars (prototype toggle)
+const mU = v => !st.round ? money(v) : v <= 0.005 ? '$0' : v < 1 ? '<$1' : '$' + Math.round(v).toLocaleString('en-US');
+const tokFor = c => Math.round(c * 81500);
+const num = n => n.toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// raw daily cost per project; each project is active in its own window
+const RAW = PROJECTS.map((p, i) => { const a = Math.floor(rnd() * 30), b = Math.min(DAYS, a + 55 + Math.floor(rnd() * 50)); return Array.from({ length: DAYS }, (_, d) => p.w && d >= a && d < b && rnd() > .3 ? p.w * (.4 + rnd()) : 0); });
+RAW[0] = RAW[0].map((v, d) => d > 70 ? v * 1.8 : v); // the expensive project ramps up recently
+
+const SCEN = {
+  first:   { label: 'First visit, no usage yet', free: 20, buys: [], spend: 0, creditSpend: 0, src: 'credit', keys: {} },
+  credits: { label: 'Using credits', free: 20, buys: [{ d: 61, amt: 50, ref: 'IPAY-2026-101267' }, { d: 68, amt: 25, ref: 'IPAY-2026-104882' }], spend: 52.40, creditSpend: 52.40, src: 'credit', keys: {} },
+  apikey:  { label: 'Using an API key', free: 20, buys: [], spend: 61.75, creditSpend: 14.60, src: 'anthropic', keys: { anthropic: '3f9a' } },
+  saved:   { label: 'Has saved keys, using credits', free: 20, buys: [{ d: 64, amt: 25, ref: 'IPAY-2026-102944' }], spend: 41.20, creditSpend: 16.85, src: 'credit', keys: { anthropic: '3f9a', openai: '7c21' }, keyFirst: true },
+  fallback:{ label: 'Key failed, switched to backup key', free: 20, buys: [], spend: 41.20, creditSpend: 0, src: 'openai', keys: { anthropic: '3f9a', openai: '7c21' }, keyFirst: true, fell: 'anthropic' },
+  low:     { label: 'Low balance', free: 20, buys: [], spend: 18.15, creditSpend: 18.15, src: 'credit', keys: {} },
+  empty:   { label: 'Out of credit', free: 20, buys: [], spend: 20.00, creditSpend: 20.00, src: 'credit', keys: {} },
+};
+let U = []; // usage rows {d,p,cost,src}
+function buildUsage(sc) {
+  U = []; if (!sc.spend) return;
+  const tot = RAW.flat().reduce((a, b) => a + b, 0), k = sc.spend / tot; let credit = 0, keyUsed = 0;
+  for (let d = 0; d < DAYS; d++) for (let p = 0; p < PROJECTS.length; p++) { const c = RAW[p][d] * k; if (!c) continue;
+    let src = 'credit';
+    if (sc.keyFirst) { if (keyUsed + c <= sc.spend - sc.creditSpend + 1e-9) { src = p % 3 === 1 ? 'openai' : 'anthropic'; keyUsed += c; } }
+    else if (credit + c > sc.creditSpend + 1e-9) src = SCEN.apikey === sc ? 'anthropic' : 'credit'; else credit += c;
+    U.push({ d, p, cost: c, src }); }
+}
+
+/* ---------- state ---------- */
+const st = { det: {}, dir: 'A', scen: 'credits', period: 'all', src: 'credit', keys: {}, open: null, showChart: false, explainOpen: true,
+  modal: null, buyAmt: 25, drawer: null, tabB: 'pay', tour: null, tourPrompt: false, toast: null, keyForm: { prov: 'anthropic', val: '' } };
+function setScen(k) { const s0 = SCEN[k], s = st.cc === false ? effNoBuy(s0) : s0; st.eff = s; st.det = {}; st.keysOpen = undefined; st.scen = k; st.src = s.src; st.keys = { ...s.keys }; buildUsage(s); st.open = null; st.drawer = null; st.modal = null;
+  st.explainOpen = k === 'first'; st.tourPrompt = k === 'first'; st.tour = k === 'first' ? -1 : null; st.fell = s.fell || null;  }
+function effNoBuy(s) { if (!s.buys.length && s.creditSpend <= 20) return s;
+  const credit = s.creditSpend > 20 ? 12.40 : s.creditSpend, spend = s.spend - s.creditSpend + credit;
+  return { ...s, buys: [], creditSpend: credit, spend }; }
+const S = () => st.eff || SCEN[st.scen];
+const purchased = () => S().buys.reduce((a, b) => a + b.amt, 0);
+const pool = () => S().free + purchased();
+const creditUsed = () => U.filter(r => r.src === 'credit').reduce((a, r) => a + r.cost, 0);
+const balance = () => Math.max(0, pool() - creditUsed());
+const level = () => st.src !== 'credit' ? 'key' : balance() <= 0.005 ? 'empty' : balance() < 5 ? 'low' : 'ok';
+const PERIODS = { all: ['All time', DAYS], '90d': ['Last 90 days', 90], '30d': ['Last 30 days', 30] };
+const inPeriod = () => { const n = PERIODS[st.period][1]; return U.filter(r => r.d >= DAYS - n); };
+function byProject(rows = inPeriod()) { const m = PROJECTS.map((p, i) => ({ i, ...p, cost: 0, credit: 0, anthropic: 0, openai: 0, last: -1 }));
+  rows.forEach(r => { const x = m[r.p]; x.cost += r.cost; x[r.src] += r.cost; x.last = Math.max(x.last, r.d); }); return m.sort((a, b) => b.cost - a.cost); }
+const total = (rows = inPeriod()) => rows.reduce((a, r) => a + r.cost, 0);
+const SRCNAME = { credit: 'iCloudBiofoundry credits', anthropic: 'Anthropic API key', openai: 'OpenAI API key' };
+const PROVNAME = { anthropic: 'Anthropic', openai: 'OpenAI' };
+const stageCls = s => ({ 'In design': 'st-design', Executing: 'st-executing', 'In review': 'st-review', Completed: 'st-complete' }[s]);
+
+const SRCS = ['credit', 'anthropic', 'openai'], SRCCOL = { credit: '#3B82F6', anthropic: '#D97757', openai: '#0E9E7B' };
+function chart(rows = inPeriod(), h = 150, per = st.period) {
+  const rg = rangeOf(per), n = rg.t - rg.f + 1, daily = n <= 31, from = rg.f, bucket = daily ? 1 : 7, nb = Math.ceil(n / bucket);
+  const B = Array.from({ length: nb }, (_, i) => ({ f: from + i * bucket, t: Math.min(rg.t, from + i * bucket + bucket - 1), credit: 0, anthropic: 0, openai: 0 }));
+  rows.forEach(r => { const b = B[Math.floor((r.d - from) / bucket)]; if (b) b[r.src] += r.cost; });
+  const tot = b => SRCS.reduce((a, s) => a + b[s], 0);
+  const max = Math.max(...B.map(tot), .01), W = 760, pad = 40, bw = (W - pad) / nb, ih = h - 32;
+  const y = v => 10 + ih * (1 - v / max);
+  const ticks = [0, max / 2, max].map(v => `<text x="${pad - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#6C757D">$${v.toFixed(v < 10 ? 2 : 0)}</text><line x1="${pad}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#DADEE3"/>`).join('');
+  const cols = B.map((b, i) => { const x = pad + i * bw + bw * .15, w = bw * .7; let yy = 10 + ih, out = '';
+    for (const s of SRCS) { if (!b[s]) continue; const hh = ih * b[s] / max; yy -= hh; out += `<rect x="${x}" y="${yy}" width="${w}" height="${hh}" fill="${SRCCOL[s]}" rx="1.5"/>`; }
+    const when = daily ? fmtD(dateOf(b.f), { weekday: 'short', month: 'short', day: 'numeric' }) : `${fmtD(dateOf(b.f))} – ${fmtD(dateOf(b.t))}`;
+    const tip = `<b>${when}</b>${tot(b) ? SRCS.filter(s => b[s]).map(s => `<span><i class="dot d-${s}"></i>${SRCNAME[s]}<em>${mU(b[s])}</em></span>`).join('') + (SRCS.filter(s => b[s]).length > 1 ? `<span class="tt-tot">Total<em>${mU(tot(b))}</em></span>` : '') : '<span>No chats</span>'}`;
+    const lab = (daily ? i % 7 === 0 : i % 2 === 0) ? `<text x="${x + w / 2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#6C757D">${fmtD(dateOf(b.f))}</text>` : '';
+    return `<g class="col" data-tip="${esc(tip)}"><rect class="hit" x="${pad + i * bw}" y="10" width="${bw}" height="${ih}" fill="transparent"/>${out}</g>${lab}`; }).join('');
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${h}" role="img" aria-label="Spending ${daily ? 'per day' : 'per week'}, ${perLabel(per).toLowerCase()}">${ticks}${cols}</svg>
+</div>`;
+}
+// chart tooltip
+document.addEventListener('mouseover', e => { const g = e.target.closest && e.target.closest('g.col'); const tt = document.getElementById('ctip');
+  if (!g) { tt.hidden = true; document.querySelectorAll('g.col.on').forEach(x => x.classList.remove('on')); return; }
+  document.querySelectorAll('g.col.on').forEach(x => x.classList.remove('on')); g.classList.add('on');
+  tt.innerHTML = g.dataset.tip; tt.hidden = false; const r = g.querySelector('.hit').getBoundingClientRect();
+  const w = tt.offsetWidth, left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+  tt.style.left = left + 'px'; tt.style.top = Math.max(8, r.top - tt.offsetHeight - 8) + 'px'; });
+/* ---------- round 2: streamlined A and B ---------- */
+// one key at a time: st.key = { prov, l4 } | null
+const keyOf = () => { const e = Object.entries(st.keys)[0]; return e ? { prov: e[0], l4: e[1] } : null; };
+Object.assign(st, { cc: true, dir: 'B', tabB: 'pay', hint: true, pay: null, tf: 'proj', round: false, pper: 'all' });
+const _setScen = setScen;
+setScen = k => { _setScen(k); st.hint = k === 'first'; st.tabB = 'pay'; st.pay = null; st.showChart = false; };
+
+const periodSel = () => `<div class="pdd"><button class="pdd-btn" data-pdd aria-haspopup="listbox" aria-expanded="${!!st.pddOpen}" aria-label="Time period: ${PERIODS[st.period][0]}"><span class="pdd-lbl">${PERIODS[st.period][0]}</span><span class="pdd-trig">${icon('chevron-down', 14)}</span></button>
+  ${st.pddOpen ? `<ul class="pdd-panel" role="listbox" aria-label="Time period">${Object.entries(PERIODS).map(([k, [l]]) => `<li role="option" aria-selected="${st.period === k}"><button data-period="${k}">${l}</button></li>`).join('')}</ul>` : ''}</div>`;
+const projPeriodSel = () => `<div class="pdd sm"><button class="pdd-btn" data-ppdd aria-haspopup="listbox" aria-expanded="${!!st.ppddOpen}" aria-label="Time period for this project: ${st.pper === 'custom' ? 'Custom range' : PERIODS[st.pper][0]}"><span class="pdd-lbl">${st.pper === 'custom' ? 'Custom range' : PERIODS[st.pper][0]}</span><span class="pdd-trig">${icon('chevron-down', 14)}</span></button>
+  ${st.ppddOpen ? `<ul class="pdd-panel" role="listbox" aria-label="Time period">${Object.entries(PERIODS).map(([k, [l]]) => `<li role="option" aria-selected="${st.pper === k}"><button data-pper="${k}">${l}</button></li>`).join('')}<li class="pdd-sep" role="separator"></li><li role="option" aria-selected="${st.pper === 'custom'}"><button data-pper="custom">Custom range</button></li></ul>` : ''}</div>
+  ${st.pper === 'custom' ? rangeCal() : ''}`;
+/* PrimeNG-style range calendar (p-calendar selectionMode="range", icon inside the input) */
+const longD = d => fmtD(dateOf(d), { month: 'short', day: 'numeric', year: 'numeric' });
+function rangeCal() { const sel = st.calOpen ? st.calSel : st.crange;
+  const val = `${longD(sel.f)} - ${sel.t != null ? longD(sel.t) : ''}`;
+  let panel = '';
+  if (st.calOpen) { const { y, m } = st.calM, first = new Date(y, m, 1, 12), dim = new Date(y, m + 1, 0).getDate(), lead = first.getDay();
+    const idx = dd => Math.round((new Date(y, m, dd, 12) - START) / 864e5);
+    const cells = [...Array(lead).fill(null), ...Array.from({ length: dim }, (_, i) => i + 1)];
+    while (cells.length % 7) cells.push(null);
+    const weeks = []; for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+    const minI = 0, maxI = DAYS - 1, prevOk = idx(1) > minI, nextOk = idx(dim) < maxI;
+    const td = dd => { if (dd == null) return '<td></td>'; const i = idx(dd), dis = i < minI || i > maxI;
+      const on = sel.t == null ? i === sel.f : i >= sel.f && i <= sel.t, today = i === DAYS - 1;
+      return `<td><button class="pcal-day${on ? ' sel' : ''}${today ? ' today' : ''}" ${dis ? 'disabled' : `data-calday="${i}"`} aria-pressed="${on}" aria-label="${fmtD(dateOf(i), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}">${dd}</button></td>`; };
+    panel = `<div class="pcal-panel" role="dialog" aria-label="Choose a date range">
+      <div class="pcal-head"><button class="pcal-nav" data-calnav="-1" ${prevOk ? '' : 'disabled'} aria-label="Previous month">${icon('angle-left', 16)}</button>
+        <span class="pcal-title">${first.toLocaleDateString('en-US', { month: 'long' })} ${y}</span>
+        <button class="pcal-nav" data-calnav="1" ${nextOk ? '' : 'disabled'} aria-label="Next month">${icon('angle-right', 16)}</button></div>
+      <table class="pcal-grid"><thead><tr>${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(w => `<th scope="col">${w}</th>`).join('')}</tr></thead>
+      <tbody>${weeks.map(w => `<tr>${w.map(td).join('')}</tr>`).join('')}</tbody></table></div>`; }
+  return `<div class="pcal"><button class="pcal-input${st.calOpen ? ' focus' : ''}" data-calopen aria-haspopup="dialog" aria-expanded="${!!st.calOpen}" aria-label="Date range: ${val}"><span>${val}</span>${icon('calendar', 16)}</button>${panel}</div>`; }
+const openCal = () => { st.calOpen = true; st.calSel = { ...st.crange }; const d = dateOf(st.crange.f); st.calM = { y: d.getFullYear(), m: d.getMonth() }; };
+// custom date range (day indexes into the sample data)
+const rangeOf = per => per === 'custom' ? { f: st.crange.f, t: st.crange.t } : { f: DAYS - PERIODS[per][1], t: DAYS - 1 };
+const perLabel = per => per === 'custom' ? `${fmtD(dateOf(st.crange.f))} to ${fmtD(dateOf(st.crange.t))}` : PERIODS[per][0];
+const isoOf = d => { const x = dateOf(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const dayOf = v => Math.max(0, Math.min(DAYS - 1, Math.round((new Date(v + 'T12:00') - START) / 864e5)));
+const PROVURL = { anthropic: 'Anthropic Console', openai: 'OpenAI dashboard' };
+const fullDate = d => fmtD(d, { month: 'short', day: 'numeric', year: 'numeric' });
+
+/* compact balance: amount + thin bar + one muted line */
+function balanceLine() {
+  const b = balance(), p = pool(), lv = level();
+  return `<div class="bal2">
+    <div class="bal2-top"><b class="num">${money(b)}</b><span class="muted">left</span>${lv === 'low' ? '<span class="chip warn">Low</span>' : lv === 'empty' ? '<span class="chip err">Used up</span>' : ''}</div>
+    <div class="bar thin ${lv === 'low' ? 'low' : lv === 'empty' ? 'zero' : ''}" role="img" aria-label="${money(b)} of ${money(p)} left"><i class="left" style="width:${p ? b / p * 100 : 0}%"></i></div>
+    <span class="muted small">${purchased() ? `${money(p)} total credit ($20.00 free + ${money(purchased())} purchased)` : '$20.00 free starting credit'}</span></div>`;
+}
+const paidWith = () => st.src === 'credit'
+  ? `<span class="pw"><i class="dot d-credit"></i>iCloudBiofoundry credits</span>`
+  : `<span class="pw"><i class="dot d-${st.src}"></i>Your ${PROVNAME[st.src]} API key</span>`;
+function alertLine() { const lv = level(), ks = Object.keys(st.keys);
+  const keyAct = ks.length === 1 ? `switch to your ${PROVNAME[ks[0]]} key or add another one` : ks.length ? 'switch to one of your API keys' : 'add your own API key';
+  const act = !st.cc ? keyAct : ks.length === 1 ? `buy more credits, switch to your ${PROVNAME[ks[0]]} key, or add another one` : `buy more credits or ${keyAct}`;
+  if (lv === 'low') return `<p class="alert warn">${icon('exclamation-triangle', 16)}<span>Only ${Math.max(1, Math.round(balance() / pool() * 100))}% (${money(balance())}) of your iCloudBiofoundry credit is left. To keep chatting, ${act} soon.</span></p>`;
+  if (lv === 'empty') return `<p class="alert err">${icon('exclamation-circle', 16)}<span>Your ${st.cc ? '' : 'free '}iCloudBiofoundry credit is used up, so project chats are paused until you ${act}.</span></p>`;
+  return ''; }
+const hint = () => st.hint ? `<div class="hint" data-tour="hint">${icon('info-circle', 16)}<span>You start with <b>$20 of free credit</b>. Project chats use it automatically, with no setup needed.</span><button class="x sm" data-hint="0" aria-label="Dismiss">${icon('times', 14)}</button></div>` : '';
+
+/* usage list (shared) */
+function spending() {
+  const head = `<div class="sec-head"><h2 class="sec-title" id="sp">Usage by project</h2><span class="sp"></span>${U.length ? `<div class="ctrls" data-tour="controls"><div class="search">${icon('search', 16)}<input id="psearch" type="text" placeholder="Search projects" value="${esc(st.q || '')}" aria-label="Search projects by name" autocomplete="off">${st.q ? `<button class="sclear" data-clearq aria-label="Clear search">${icon('times', 14)}</button>` : ''}</div>${st.tf === 'page' ? periodSel() : ''}<button class="btn sec sm" data-toast="Downloads usage by project (CSV) in the real app">${icon('download', 14)}Export</button></div>` : ''}</div>`;
+  if (!U.length) return `<section class="psec" aria-labelledby="sp" data-tour="usage">${head}<div class="card"><div class="empty sm"><b>No project chats yet</b><span>Costs will show up here, project by project, once you start chatting.</span></div></div></section>`;
+  const q = (st.q || '').trim().toLowerCase(), all = byProject(), max = all[0]?.cost || 1, hit = p => !q || p.name.toLowerCase().includes(q);
+  const list = all.filter(p => p.cost && hit(p)), idle = all.filter(p => !p.cost && hit(p));
+  const hl = n => { if (!q) return esc(n); const i = n.toLowerCase().indexOf(q); return esc(n.slice(0, i)) + '<mark>' + esc(n.slice(i, i + q.length)) + '</mark>' + esc(n.slice(i + q.length)); };
+  const rows = list.map((p, k) => { const o = st.open === p.i;
+    return `<div role="listitem" ${k === 0 ? 'data-tour="row"' : ''}><button class="prow2" data-open="${p.i}" aria-expanded="${o}">
+      <span class="pn">${hl(p.name)}</span>
+      <span class="pbar" aria-hidden="true"><span class="pfill" style="width:${p.cost / max * 100}%">${SRCS.filter(s => p[s]).map(s => `<i style="flex:${p[s]};background:${SRCCOL[s]}"></i>`).join('')}</span></span>
+      <span class="c num">${mU(p.cost)}</span><span class="chev">${icon('chevron-down', 16)}</span></button>
+      ${o ? detail(p) : ''}</div>`; }).join('');
+  const idleRows = st.showIdle ? idle.map(p => `<div role="listitem" class="prow2 idle"><span class="pn">${hl(p.name)}</span><span class="muted small">No chats ${st.period === 'all' ? 'yet' : 'in this period'}</span><span class="c">—</span><span></span></div>`).join('') : '';
+  const rowsP = inPeriod(), bySrc = SRCS.map(s => [s, rowsP.filter(r => r.src === s).reduce((a, r) => a + r.cost, 0)]).filter(x => x[1] > 0), grand = bySrc.reduce((a, x) => a + x[1], 0), est = bySrc.some(x => x[0] !== 'credit');
+  const keySrc = bySrc.filter(x => x[0] !== 'credit').map(x => x[0]);
+  const summary = grand ? `<div class="usum" data-tour="summary"><div class="usum-tot"><b class="num">${mU(grand)}</b><span class="muted">total, ${PERIODS[st.period][0].toLowerCase()}</span></div>
+    ${bySrc.length > 1 ? `<span class="usum-div" aria-hidden="true"></span><div class="usum-src">${bySrc.map(([s, v]) => `<span><i class="dot d-${s}"></i>${s === 'credit' ? 'Credits' : PROVNAME[s] + ' key'} <b class="num">${mU(v)}</b></span>`).join('')}</div>` : ''}
+    <p class="usum-note">${icon('info-circle', 14)}<span>Costs are estimates: prices vary by provider and model and change over time.${keySrc.length ? ` For exact charges to your own key${keySrc.length > 1 ? 's' : ''}, visit your ${keySrc.map(s => `<a class="lk ext" href="#" data-toast="Opens your ${PROVNAME[s]} account in the real app">${PROVNAME[s]}</a>`).join(' or ')} account.` : ''}</span></p></div>` : '';
+  return `<section class="psec" aria-labelledby="sp" data-tour="usage">${head}<div class="card" data-tour="spend">${summary}
+    ${list.length || (st.showIdle && idle.length) ? `<div class="plist2" role="list">${rows}${idleRows}</div>` : q ? `<p class="muted">No projects match "${esc(st.q.trim())}"${idle.length && !st.showIdle ? ' with chats in this period' : ''}.</p>` : `<p class="muted">No chats in this period.</p>`}
+    ${idle.length ? `<button class="btn tert sm idle-tog" data-idle="${st.showIdle ? 0 : 1}"><span class="${st.showIdle ? 'flip' : ''}" style="display:inline-flex">${icon('chevron-down', 14)}</span>${st.showIdle ? 'Hide' : 'Show'} ${idle.length} project${idle.length > 1 ? 's' : ''} with no chats ${st.period === 'all' ? 'yet' : 'in this period'}</button>` : ''}
+    </div></section>`;
+}
+function detail(p0) { const proj = st.tf === 'proj', per = proj ? st.pper : st.period, rg = rangeOf(per);
+  const all = U.filter(r => r.p === p0.i), rows = all.filter(r => r.d >= rg.f && r.d <= rg.t), p = byProject(rows).find(x => x.i === p0.i), srcs = SRCS.filter(s => p[s]);
+  const inR = rows.length ? rows : all, first = Math.min(...inR.map(r => r.d)), last = Math.max(...inR.map(r => r.d));
+  const top = p.cost ? `<div class="pdet-top">
+      <div class="pdet-tot"><b class="num">${mU(p.cost)}</b><span class="muted small">${proj && per !== 'custom' ? PERIODS[per][0] + ' · ' : ''}Chats ${fmtD(dateOf(first))} to ${fmtD(dateOf(last))}</span></div>
+      <div class="pdet-src">${srcs.map(s => `<div class="srcrow"><i class="dot d-${s}"></i><span>${SRCNAME[s]}</span><b class="num">${mU(p[s])}</b><span class="muted num pct">${Math.round(p[s] / p.cost * 100)}%</span></div>`).join('')}</div>
+    </div>` : `<div class="pdet-none muted">No chats in this project ${per === 'all' ? 'yet' : per === 'custom' ? 'in this date range' : 'in the ' + PERIODS[per][0].toLowerCase()}. Last chat ${fmtD(dateOf(last))}.</div>`;
+  return `<div class="pdet">${proj ? `<div class="pdet-bar"><span class="muted small">Time period</span>${projPeriodSel()}</div>` : ''}${top}
+    ${p.cost ? `<div class="pdet-chart">${chart(rows, 110, per)}</div>` : ''}</div>`; }
+
+/* purchases (shared, opened from a link) */
+const purchases = () => `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th class="r">Amount</th><th>Reference number</th></tr></thead><tbody>
+  ${[...S().buys].reverse().map(b => `<tr><td>${fullDate(dateOf(b.d))}</td><td class="r num">${money(b.amt)}</td><td><code>${b.ref}</code></td></tr>`).join('')}
+  <tr><td>${fullDate(START)}</td><td class="r num">$20.00</td><td class="muted">Free starting credit</td></tr></tbody></table></div>`;
+
+/* ---------- round 4: section labels outside cards, saved keys, reasons for a key ---------- */
+const savedKeys = () => Object.entries(st.keys).map(([prov, l4]) => ({ prov, l4 }));
+
+function payCard(tourId) {
+  const onKey = st.src !== 'credit', lv = level(), urgent = lv === 'low' || lv === 'empty';
+  const keys = savedKeys(), activeKey = keys.find(k => k.prov === st.src), missing = ['anthropic', 'openai'].filter(p => !st.keys[p]);
+  const active = onKey
+    ? `<div class="pc-active" data-tour="cur">
+        <div class="pc-title"><i class="dot d-${activeKey.prov}"></i><h3>Your ${PROVNAME[activeKey.prov]} API key</h3><span class="chip on">In use</span></div>
+        <p class="pc-sub">${PROVNAME[activeKey.prov]} bills you directly.${keys.length > 1 && !st.fell ? ` If this key stops working, chats switch to your ${PROVNAME[keys.find(k => k.prov !== st.src).prov]} key.` : ''}</p>
+        ${keyBox(activeKey)}${st.fell && st.keys[st.fell] && st.fell !== st.src ? `<p class="alert warn">${icon('exclamation-triangle', 16)}<span>Your ${PROVNAME[st.fell]} API key stopped working (${fmtD(dateOf(DAYS - 1))}), so project chats switched to this key. Check that key in your ${PROVNAME[st.fell]} account, or replace it.</span></p>` : ''}</div>`
+    : `<div class="pc-active" data-tour="cur">
+        <div class="pc-title"><i class="dot d-credit"></i><h3>iCloudBiofoundry credits</h3><span class="chip on">In use</span></div>
+        <div class="pc-bal"><div class="bal2-top"><b class="num">${money(creditUsed())}</b><span class="muted">used of ${money(pool())}</span></div>
+          ${st.cc ? `<button class="btn ${urgent ? '' : 'sec'}" data-modal="buy">Buy credits</button>` : ''}</div>
+        <div class="bar thin used ${lv === 'low' ? 'low' : lv === 'empty' ? 'out' : ''}" role="img" aria-label="${money(creditUsed())} of ${money(pool())} used"><i class="left" style="width:${pool() ? Math.min(100, creditUsed() / pool() * 100) : 0}%"></i></div>
+        <div class="pc-meta"><span>${purchased() ? `$20.00 free + ${money(purchased())} purchased` : '$20.00 free starting credit'}</span>${S().buys.length ? `<button class="btn tert sm" data-modal="purchases" data-tour="hist">${icon('history', 18)}Purchase history</button>` : ''}</div>
+        ${alertLine()}</div>`;
+
+  // Nothing saved yet and paying with credits: one promo row that leads with the reasons.
+  if (!keys.length) return wrapPay(tourId, lv, active + `<div data-tour="other" class="pc-promo ${urgent ? 'em' : ''}">
+      <div class="promo-top"><div class="pc-other-txt"><b>${urgent ? 'Or use your own API key' : 'Is your organization approved for biosecurity?'}</b><span>${urgent ? 'Keep chatting with your own Anthropic or OpenAI API key, billed by that provider. It also helps if your organization is approved for biosecurity.' : 'Use its Anthropic or OpenAI API key so your chats pass that provider\'s checks, or use a key you already have. The provider bills you directly.'}</span></div>
+      <button class="btn sec sm" data-modal="key">Add an API key</button></div></div>`);
+
+  // Otherwise: a short list of the other ways to pay, each one click away.
+  const rows = [];
+  if (onKey) rows.push(`<div class="alt"><i class="dot d-credit"></i><div class="alt-txt"><b>iCloudBiofoundry credits</b><span>${money(balance())} left</span></div><button class="btn sec sm" data-src="credit">Switch to credits</button>${creditMenu()}</div>`);
+  keys.filter(k => k.prov !== st.src).forEach(k => rows.push(`<div class="alt"><i class="dot d-${k.prov}"></i><div class="alt-txt"><b>Your ${PROVNAME[k.prov]} API key</b><span><code>sk-…${k.l4}</code> · ${st.fell === k.prov ? 'saved' : onKey ? `backup if your ${PROVNAME[st.src]} key stops working` : 'saved'}</span></div><button class="btn sec sm" data-src="${k.prov}">Switch to this key</button>${moreMenu(k)}</div>`));
+  if (missing.length) rows.push(`<div class="alt add"><button class="btn tert sm" data-modal="key" data-prov="${missing[0]}">${icon('plus', 14)}Add an ${missing.map(p => PROVNAME[p]).join(' or ')} key</button></div>`);
+  return wrapPay(tourId, lv, active + `<div class="pc-others" data-tour="other"><span class="others-lbl">Other ways to pay</span>${rows.join('')}</div>`);
+}
+const wrapPay = (tourId, lv, inner) => `<section class="psec" aria-labelledby="pay-h"><h2 class="sec-title" id="pay-h">How you pay for project chats</h2>
+  <div class="card paycard ${lv === 'low' ? 'warn' : lv === 'empty' ? 'err' : ''}" data-tour="${tourId}">${inner}</div></section>`;
+
+/* ---------- A: one page ---------- */
+const dirA = () => `${hint()}${payCard('status')}${spending()}`;
+
+/* ---------- B: two tabs (kept for comparison) ---------- */
+function dirB() {
+  // Payment first: it's where the chat's low-balance link lands and where first-time users get oriented.
+  const tabs = `<div class="tabs" role="tablist" data-tour="tabs"><button role="tab" aria-selected="${st.tabB === 'pay'}" data-tab="pay">${icon('wallet', 16)}Payment</button><button role="tab" aria-selected="${st.tabB === 'use'}" data-tab="use">${icon('usage-line', 16)}Usage</button></div>`;
+  if (st.tabB === 'use') return `${hint()}${tabs}${spending()}`;
+  return `${hint()}${tabs}${payCard('status')}`;
+}
+
+/* ---------- dialogs ---------- */
+function keyBox(k) {
+  return `<div class="keybox">${icon('key', 16)}<code>sk-…${k.l4}</code><span class="kb-sep"></span><button class="kb-btn" data-modal="key" data-prov="${k.prov}" data-replace>Replace key</button><button class="kb-btn danger" data-askdel="${k.prov}">Remove</button></div>`;
+}
+function creditMenu() { const open = st.menu === 'credit'; if (!st.cc) return '';
+  return `<div class="more"><button class="iconbtn" data-menu="credit" aria-haspopup="menu" aria-expanded="${open}" aria-label="More options for iCloudBiofoundry credits">${icon('dots', 18)}</button>
+    ${open ? `<div class="more-menu" role="menu"><button role="menuitem" data-modal="buy">Buy credits</button>${S().buys.length ? '<button role="menuitem" data-modal="purchases">Purchase history</button>' : ''}</div>` : ''}</div>`; }
+function moreMenu(k) { const open = st.menu === k.prov;
+  return `<div class="more"><button class="iconbtn" data-menu="${k.prov}" aria-haspopup="menu" aria-expanded="${open}" aria-label="More options for ${PROVNAME[k.prov]} key">${icon('dots', 18)}</button>
+    ${open ? `<div class="more-menu" role="menu"><button role="menuitem" data-modal="key" data-prov="${k.prov}" data-replace>Replace key</button><button role="menuitem" class="danger" data-askdel="${k.prov}">Remove key</button></div>` : ''}</div>`; }
+const provPick = () => `<div class="provs" role="radiogroup" aria-label="Provider">${['anthropic', 'openai'].map(p => { const saved = !!st.keys[p], on = st.keyForm.prov === p;
+  return `<button class="prov ${on ? 'on' : ''}" role="radio" aria-checked="${on}" ${saved ? 'disabled' : ''} data-kprov="${p}"><span class="radio"></span><i class="dot d-${p}"></i><span><b>${PROVNAME[p]}</b><span>${saved ? 'Key already saved' : p === 'anthropic' ? 'Claude models' : 'GPT models'}</span></span></button>`; }).join('')}</div>`;
+const validKey = v => /^sk-[A-Za-z0-9_\-]{16,}$/.test((v || '').trim());
+const keyField = () => `<div class="field"><label for="kval">${PROVNAME[st.keyForm.prov]} API key</label><input class="input" id="kval" placeholder="sk-…" value="${esc(st.keyForm.val)}" autocomplete="off" aria-describedby="kerr">
+  <span class="kerr" id="kerr" ${st.keyForm.val && !validKey(st.keyForm.val) ? '' : 'hidden'}>That doesn't look like a valid key. ${PROVNAME[st.keyForm.prov]} keys start with "sk-".</span>
+  <span class="muted small">Don't have one? <a class="lk ext" href="#" data-toast="Opens the provider console in the real app">Create a key in your ${PROVNAME[st.keyForm.prov]} account ${icon('external-link', 12)}</a></span></div>`;
+function keyDialogBody() {
+  return `<p>Pay for project chats with your own Anthropic or OpenAI account. This is most useful if your organization is approved for biosecurity, so your chats pass that provider's checks.</p>
+    <div class="field"><label>Provider</label>${provPick()}</div>${keyField()}
+    <div class="kd-note">${icon('info-circle', 16)}<span>Chats will switch to this key and be sent to ${PROVNAME[st.keyForm.prov]} under your account. Costs shown here become estimates. Your ${money(balance())} of iCloudBiofoundry credit is saved for later.</span></div>`;
+}
+function modal() {
+  const shell = (title, body, foot, w = 560) => `<div class="scrim" id="scrim"><div class="modal" style="width:min(${w}px,100%)" role="dialog" aria-modal="true" aria-labelledby="mh"><div class="m-head"><h2 id="mh">${title}</h2><button class="x" data-close aria-label="Close">${icon('times')}</button></div><div class="m-body">${body}</div>${foot ? `<div class="m-foot">${foot}</div>` : ''}</div></div>`;
+  if (st.modal === 'key' && st.replacing) { const k = st.keyForm.prov;
+    return shell(`Replace your ${PROVNAME[k]} API key`, `<p>The new key replaces <code class="kc">sk-…${st.keys[k]}</code>.</p>${keyField()}`, `<button class="btn txt" data-close>Cancel</button><button class="btn" data-addkey ${validKey(st.keyForm.val) ? '' : 'disabled'}>Replace key</button>`, 480); }
+  if (st.modal === 'key') return shell('Add your own API key', keyDialogBody(), `<button class="btn txt" data-close>Cancel</button><button class="btn" data-addkey ${validKey(st.keyForm.val) ? '' : 'disabled'}>Save and use this key</button>`);
+  if (st.modal === 'del') { const k = st.del, on = st.src === k;
+    return shell(`Remove your ${PROVNAME[k]} API key?`, `<p>${on ? `Project chats will switch to your iCloudBiofoundry credits (${money(balance())} left).` : 'This key isn\'t in use, so chats won\'t be affected.'} You can add it again anytime.</p>`,
+      `<button class="btn txt" data-close>Cancel</button><button class="btn danger" data-delkey="${k}" data-close>Remove key</button>`, 440); }
+  if (st.modal === 'buy') { const b = balance(), low = b < 5;
+    const note = `<div class="bnote ${low ? 'low' : ''}">${icon(low ? 'exclamation-triangle' : 'info-circle', 16)}<span>${b <= .005 ? `No iCloudBiofoundry credit left ($0.00 of ${money(pool())}).` : low ? `Low balance: ${money(b)} of ${money(pool())} iCloudBiofoundry credit left.` : `Current balance: ${money(b)} of ${money(pool())} iCloudBiofoundry credit left.`}</span></div>`;
+    return shell('Buy credits', `<p>You'll choose an amount ($10 to $100) and pay on the University of Illinois iPay site, then return to iCloudBiofoundry. The credit is added once your payment goes through.</p>${note}`,
+    `<button class="btn txt" data-close>Cancel</button><button class="btn" data-toast="Opens U of I iPay in the real app" data-close>Continue to iPay ${icon('external-link', 14)}</button>`, 480); }
+  if (st.modal === 'purchases') return shell('Purchase history', purchases(), `<div class="exp"><button class="btn sec sm" data-export="csv">${icon('download', 14)}CSV</button><button class="btn sec sm" data-export="pdf">${icon('download', 14)}PDF</button></div><span class="sp"></span><button class="btn" data-close>Close</button>`);
+  if (st.modal === 'how') { const tab = HOW.find(h => h[0] === st.howTab) || HOW[0];
+    return shell('How paying for project chats works', `<div class="howwrap"><div class="hownav" role="tablist" aria-orientation="vertical">${HOW.map(([k, l, ic]) => `<button role="tab" aria-selected="${k === tab[0]}" data-howtab="${k}">${icon(ic, 16)}<span>${l}</span></button>`).join('')}</div>
+      <div class="howbody" role="tabpanel"><h3 class="howh">${tab[1]}</h3>${tab[3]()}</div></div>`, `<button class="btn" data-close>Close</button>`, 860); }
+  return '';
+}
+
+const tbd = (qs, why) => `<div class="tbd-note"><b>Questions for the research team</b><ul>${qs.map(q => `<li>${q}</li>`).join('')}</ul>${why ? `<p><b>Why it matters:</b> ${why}</p>` : ''}</div>`;
+const HOW = [
+  ['overview', 'Overview', 'info-circle', () => `<ul class="how">
+    <li><b>Credits are the default.</b> Everyone starts with $20 of free credit. Credits use OpenAI models.</li>
+    <li><b>Need more?</b> ${st.cc ? 'Buy credits through U of I iPay ($10 to $100).' : 'When your free credit runs out, add your own API key.'}</li>
+    <li><b>Your own API key is optional.</b> It's most useful if your organization is approved for biosecurity. The provider bills you directly.</li>
+    <li><b>Biosecurity and privacy.</b> Every chat goes through the provider's checks, and chat content is shared with the provider.</li>
+    <li><b>Switch anytime.</b> Unused credit and saved keys stay in your account.</li></ul>
+    <div class="walk"><div><b>Want a quick look around?</b><span>A short walkthrough of the Chat Payment &amp; Usage page.</span></div><button class="btn tert sm" data-tourstart>${icon('play', 16)}Start walkthrough</button></div>`],
+  ['payment', 'Payment options', 'wallet', () => `<h4>iCloudBiofoundry credits</h4><p>Everyone starts with $20 of free credit. ${st.cc ? 'You can buy more through U of I iPay ($10 to $100 per purchase).' : 'Buying more isn\'t available yet, so add your own API key when it runs out.'} Credits use OpenAI models, don't expire, and only pay for project chats.</p>
+    <h4>Your own API key</h4><p>Save an Anthropic key, an OpenAI key, or both, and choose which one pays for chats. Usage is billed to your account with that provider.</p>
+    <h4>If a key doesn't work</h4><p>If a call with your key fails, chats switch to your other saved key, if you have one.</p>
+    ${tbd(['Is automatically switching to the other saved key the right fallback, or should chats pause and ask the person?', 'If there\'s no other saved key, should chats use iCloudBiofoundry credit or pause?', 'If the switch is automatic, is it permanent, or should each chat try the main key again first?'], 'Switching keys also changes the provider, its models, and its biosecurity checks, so people may need to be told in the chat. A key can also start working again, for example after the account is topped up.')}`],
+  ['costs', 'Costs', 'calculator', () => `<p>Costs are based on the tokens each chat uses and the provider's price for that model. Costs are estimates: prices vary by provider and model and change over time.</p>
+    <p>Past costs give a rough idea of what a similar project might cost, not an exact amount.</p>
+    <p>We show dollars instead of tokens because tokens aren't comparable. The same text can count as different numbers of tokens with different providers and models, at different prices.</p>
+    <p>For exact charges to your own key, see your provider's usage page. Your provider's bill is the final amount.</p>
+    ${tbd(['How often are the provider price tables updated?', 'Is each chat\'s cost locked in at the price when it happened, or recalculated later?', 'Can you confirm there\'s no way to see a balance for someone\'s own API key? If so, low-balance warnings only apply to iCloudBiofoundry credit.'], 'If the price table lags behind a price change, credit deductions and API key estimates drift from what providers charge. If old chats are recalculated, past totals could change, and the Costs info may need a "prices as of" date.')}`],
+  ['models', 'Models', 'share-alt', () => `<p>Each provider uses a fixed set of models. Credits and your own OpenAI key use the same OpenAI models.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Paid with</th><th>Provider</th><th>Models</th></tr></thead><tbody>
+    <tr><td>iCloudBiofoundry credits</td><td>OpenAI</td><td><span class="tbd-inline">OpenAI model list TBD</span></td></tr><tr><td>Your OpenAI key</td><td>OpenAI</td><td>Same as credits</td></tr><tr><td>Your Anthropic key</td><td>Anthropic</td><td><span class="tbd-inline">Anthropic model list TBD</span></td></tr></tbody></table></div>
+    <p>You can't choose models yet, but we're working on more control over models.</p>`],
+  ['bio', 'Biosecurity', 'shield', () => `<p>iCloudBiofoundry doesn't add its own biosecurity checks, but every project chat goes through the provider's checks.</p>
+    <ul class="how"><li><b>Credits:</b> OpenAI's checks apply.</li><li><b>Your own key:</b> that provider's checks apply to your account.</li><li><b>Blocked requests:</b> the chat shows the provider's reason. iCloudBiofoundry can't override it.</li></ul>
+    <h4>Is your organization approved for biosecurity?</h4><p>Add its Anthropic or OpenAI API key so your chats pass that provider's checks.</p>`],
+  ['privacy', 'Data privacy', 'lock', () => `<p>Chat content is sent to the AI provider to generate responses: OpenAI when you use credits, or your key's provider when you use your own key.</p>
+    ${tbd(['What does each provider keep, and for how long?', 'Can chat content be used for training?', 'Are any future privacy options planned?'])}`],
+];
+
+/* ---------- help menu (walkthrough lives here) ---------- */
+const helpMenu = () => st.help ? `<div class="help-menu" role="menu" aria-label="Help and support">
+  <button role="menuitem" data-toast="Opens the tutorial doc in the real app" data-helpclose>${icon('file-o', 14)}<span>Tutorial Doc</span></button>
+  <button role="menuitem" data-toast="Opens the video demo in the real app" data-helpclose>${icon('video', 14)}<span>Video Demo</span></button>
+  ${st.view === 'chat' ? '' : `<button role="menuitem" data-tourstart>${icon('info-circle', 14)}<span>Interactive Walkthrough</span></button>`}
+  <button role="menuitem" data-toast="Opens the contact form in the real app" data-helpclose>${icon('envelope', 14)}<span>Contact</span></button>
+  <button role="menuitem" data-toast="Opens the issue form in the real app" data-helpclose>${icon('comment', 14)}<span>Report Issue</span></button></div>` : '';
+
+/* ---------- tour ---------- */
+const TOURS = {
+  A: () => { const onKey = st.src !== 'credit', k = st.keys[st.src] ? PROVNAME[st.src] : '', saved = Object.keys(st.keys).length;
+    return [
+      ['cur', 'How you\'re paying now', onKey ? `Chats are paid with your ${k} API key and billed by ${k}. Costs here are estimates.`
+        : 'Chats are paid from your iCloudBiofoundry credits. This shows how much you\'ve used.' + (st.cc ? ' Buy more anytime.' : '')],
+      ['hist', 'Purchase history', 'Your past credit purchases, with CSV or PDF export.'],
+      ['other', 'Other ways to pay', saved ? 'Switch between credits and your saved keys, or add another key. Use ⋯ to replace or remove a key.'
+        : 'Add your own API key here, for example if your organization is approved for biosecurity.'],
+      ['usage', 'Usage by project', 'Chat costs by project, most expensive first. Bar colors show how each was paid for.'],
+      ['controls', st.tf === 'page' ? 'Search, filter, and export' : 'Search and export', st.tf === 'page' ? 'Search projects, change the time period, or export a CSV.' : 'Search projects or export a CSV.'],
+      ['summary', 'Totals', 'Your total so far, split by payment source if you\'ve used more than one. Costs are estimates.'],
+      ['row', 'Project details', st.tf === 'page' ? 'Select a project to see its cost by payment source and usage over time. Hover a bar for details.' : 'Select a project to see its cost by payment source and over time. Change the time period here.'],
+      ['how', 'How it works', 'Details on payments, costs, models, biosecurity, and privacy. You can restart this walkthrough here too.']]; },
+  B0: () => [['tabs', 'Two tabs', '"Usage" shows what each project costs. "Payment" is where you manage how you pay.'],
+      ['paycard', 'How you pay', 'Credits are the default. Add your own API key if your organization is approved for biosecurity.'],
+      ['how', 'Questions?', 'Find out more about credits and API keys here anytime.']],
+};
+const TAB_OF = { cur: 'pay', hist: 'pay', other: 'pay', usage: 'use', controls: 'use', summary: 'use', row: 'use' };
+TOURS.B = () => { const a = TOURS.A().filter(s => s[0] !== 'hist' || (st.cc && S().buys.length)).filter(s => !['controls', 'summary', 'row'].includes(s[0]) || U.length);
+  return [['tabs', 'Two tabs', '"Payment" shows how you pay and lets you add credit or a key. "Usage" shows what each project costs.', 'pay'], ...a.map(s => [...s, TAB_OF[s[0]]])]; };
+function tourSteps() { return st.dir === 'B' ? TOURS.B() : TOURS.A().filter(s => document.querySelector(`[data-tour="${s[0]}"]`)); }
+function renderTour() {
+  const root = document.getElementById('tourRoot');
+  if (st.tour == null) { root.innerHTML = ''; return; }
+  if (st.tour === -1) { const W = Math.min(350, innerWidth - 32);
+    root.innerHTML = `<div class="tour-scrim"></div><div class="tour-pop coach intro" role="dialog" aria-labelledby="tt" style="width:${W}px;left:${(innerWidth - W) / 2}px;top:${Math.max(16, innerHeight * .36)}px">
+      <div class="coach-in"><div class="coach-h"><h3 id="tt">Chat Payment &amp; Usage</h3><button class="coach-x" data-tourend aria-label="Close walkthrough">${icon('times', 16)}</button></div>
+      <p>This is where you manage how you pay for project chats and see what each project costs. Would you like us to show you around? You can always access this tour later.</p>
+      <label class="coach-cb"><button class="cbox" role="checkbox" aria-checked="${!!st.introNoShow}" data-intronoshow>${st.introNoShow ? icon('check', 14) : ''}</button>Don&rsquo;t show this message again</label>
+      <div class="coach-f"><button class="btn sec" data-tourend>Skip Tour</button><button class="btn" data-tourstep="1">Start Tour</button></div></div></div>`;
+    root.querySelector('[data-tourstep="1"]').focus(); return; }
+  const steps = tourSteps(), s = steps[st.tour]; if (!s) { st.tour = null; return renderTour(); }
+  if (st.dir === 'B' && s[3] && st.tabB !== s[3]) { st.tabB = s[3]; return render(); }
+  if (s[0] === 'row' && st.open == null) { const first = byProject().find(p => p.cost); if (first) { st.open = first.i; return render(); } }
+  const el = document.querySelector(`[data-tour="${s[0]}"]`), tall = el.offsetHeight > innerHeight * .55; el.scrollIntoView({ block: tall ? 'start' : 'center' });
+  if (tall) window.scrollBy(0, -16);
+  requestAnimationFrame(() => { const r = el.getBoundingClientRect(), pad = 4, ph = root.querySelector('.tour-pop')?.offsetHeight || 210;
+    const below = r.bottom + ph + 24 < innerHeight - 70, above = r.top - ph - 24 > 0;
+    const top = below ? r.bottom + 12 : above ? r.top - 12 - ph : innerHeight - ph - 90;
+    const left = tall && !below && !above ? innerWidth - Math.min(340, innerWidth - 32) - 24 : Math.min(Math.max(12, r.right - 340), innerWidth - Math.min(340, innerWidth - 32) - 12);
+    const W = Math.min(350, innerWidth - 32), up = below || !above, cx = r.left + r.width / 2;
+    const cl = Math.min(Math.max(12, cx - W / 2), innerWidth - W - 12), ct = up ? r.bottom + 15 : r.top - 15 - ph;
+    const ax = Math.min(Math.max(16, cx - cl - 7.5), W - 31);
+    root.innerHTML = `<div class="tour-spot" style="left:${r.left - pad}px;top:${Math.max(4, r.top - pad)}px;width:${r.width + pad * 2}px;height:${Math.min(r.bottom + pad, innerHeight - 4) - Math.max(4, r.top - pad)}px"></div>
+      <div class="tour-pop coach ${up ? 'up' : 'down'}" role="dialog" aria-labelledby="tt" style="left:${cl}px;top:${Math.max(8, ct)}px;width:${W}px"><i class="coach-arrow" style="left:${ax}px"></i>
+      <div class="coach-in"><div class="coach-h"><h3 id="tt">${s[1]}</h3><button class="coach-x" data-tourend aria-label="Close walkthrough">${icon('times', 16)}</button></div><p>${s[2]}</p>
+      <div class="coach-f"><button class="btn sec" data-tourstep="-1">Back</button><span class="cnt">${st.tour + 1} of ${steps.length}</span><button class="btn" data-tourstep="1">${st.tour === steps.length - 1 ? 'Done' : 'Next'}</button></div></div></div>`;
+    root.querySelector('[data-tourstep="1"]').focus(); });
+}
+
+/* ---------- project chat preview: low / used-up message links to this page ---------- */
+function chatMock() {
+  const lv = st.src === 'credit' ? level() : 'key', free = st.cc ? 'iCloudBiofoundry credit' : 'free iCloudBiofoundry credit';
+  const link = ' To manage, go to <button class="cm-go" data-view="page">Chat Payment &amp; Usage</button>.';
+  const fix = st.cc ? 'buy credits or use your own API key' : (Object.keys(st.keys).length ? 'switch to or add an API key' : 'add your own API key');
+  const banner = lv === 'low' ? `<div class="cm-banner warn" role="status">${icon('exclamation-triangle', 18)}<span>Only ${money(balance())} of your ${free} is left. Chats pause when it runs out.${link}</span></div>`
+    : st.fell && st.src !== 'credit' && st.fell !== st.src ? `<div class="cm-banner warn" role="status">${icon('exclamation-triangle', 18)}<span>Your ${PROVNAME[st.fell]} API key didn't work, so this chat switched to your ${PROVNAME[st.src]} API key. Replies now use ${PROVNAME[st.src]} models and ${PROVNAME[st.src]}'s biosecurity checks.${link}</span></div>`
+    : lv === 'empty' ? `<div class="cm-banner err" role="status">${icon('times-circle', 18)}<span>Your ${free} is used up, so chats are paused. To keep chatting, ${fix}.${link}</span></div>` : '';
+  const steps = `<button class="ct-steps">${icon('chevron-right', 16)}Show Intermediate Steps</button>`;
+  return `<div class="ct-bar"><div class="ct-left"><div class="ct-split"><button class="ct-proj">PETase - Site directed evolution</button><button class="ct-dd" aria-label="Project options">${icon('chevron-down', 18)}</button></div><span class="ct-status">In design</span></div>
+      <div class="ct-tabs" role="tablist"><button role="tab" aria-selected="true">${icon('comment', 14)}Chat</button><button role="tab" aria-selected="false">${icon('experiment', 14)}Biofoundry</button></div>
+      <div class="acct ct-acct"><div class="bell">${icon('bell', 24)}<span class="badge">2</span></div><span>email@address.com</span>${icon('chevron-down', 20)}</div></div>
+    <div class="ct-body"><div class="ct-chat" aria-label="Project chat">
+      <button class="ct-files">${icon('chevron-left', 16)}Project Files<span class="ct-badge">3</span></button>
+      <div class="ct-thread">
+        <div class="ct-in"><div>Which residues should we target first to improve thermostability?</div></div>
+        ${steps}
+        <div class="ct-out"><p>[Example assistant response.] Based on the structure and your previous rounds, three regions look promising: the loop near the active site, the C-terminal helix, and two surface residues with high B-factors.</p><p>Do you want to proceed?</p></div>
+        <div class="ct-in"><div>Yes, proceed</div></div>
+        ${steps}
+        <div class="ct-out"><p>[Example assistant response.] Here's a first design round targeting those regions, with 24 variants ranked by predicted stability gain…</p>${banner}</div>
+        ${banner ? '' : '<p class="ct-hint">No message is shown in the chat unless credit is low or used up, or a key fails. Try the "Low balance", "Out of credit", or "Key failed" states.</p>'}
+      </div>
+      <div class="ct-foot"><input class="input" placeholder="Describe your research project (e.g., I want to find good PAND enzymes to engineer for higher activity in 3HP production)..." aria-label="Message"><button class="btn ct-send" disabled aria-label="Send">${icon('arrow-up', 18)}</button></div>
+    </div></div>`;
+}
+
+/* ---------- reviewer version (window.REVIEW_MODE set by the review build) ---------- */
+const REVIEW = window.REVIEW_MODE === true;
+const RV = {
+  1: { tab: 'Free credit + own key', list: [
+    ['first', 'First visit', 'A new user with $20 of free credit and no chats yet. The page offers a short walkthrough.'],
+    ['credits', 'Using free credit', 'Project chats are paid from the $20 of free credit.'],
+    ['low', 'Free credit running low', 'Less than $2 of free credit is left, so the page shows a warning.'],
+    ['empty', 'Free credit used up', 'Project chats are paused until the user adds their own API key.'],
+    ['apikey', 'Using their own API key', 'Project chats are paid with the user\'s Anthropic API key, and Anthropic bills them directly.'],
+    ['fallback', 'A saved key stopped working', 'The Anthropic key failed, so project chats switched to the user\'s saved OpenAI key.']] },
+  2: { tab: 'With credit purchasing', list: [
+    ['credits', 'Using purchased credits', 'Later, users can buy credits through U of I iPay. This user bought $75 on top of the $20 free credit.'],
+    ['low', 'Credits running low', 'With purchasing turned on, buying more credits becomes the first option.'],
+    ['empty', 'Out of credits', 'Project chats are paused until the user buys credits or adds their own API key.']] } };
+const rvStage = () => st.cc ? 2 : 1;
+const RV_PAGES = [
+  { title: 'Chat Payment &amp; Usage Page', alt: 'The Chat Payment & Usage page, paying with free credit', body: `<p>This prototype shows a new page in iCloudBiofoundry called &ldquo;Chat Payment &amp; Usage.&rdquo; Here, researchers can choose how they pay for their project chats and see an estimate of the costs associated with each project chat.</p>` },
+  { title: 'Prototype Settings', alt: 'The prototype settings bar, with Mode and Scenario controls', body: `<p>Use the prototype settings bar at the bottom of the screen to choose a mode and a scenario.</p>
+      <ul class="rv-list">
+        <li><b>Two modes:</b><ul>
+          <li><b>Free credit + own key</b> mode is what we plan to build next. Everyone gets $20 of free credit and can add their own Anthropic or OpenAI API key.</li>
+          <li><b>With credit purchasing</b> mode shows how the same page works later, once we support the ability for users to buy credits through the iPay system.</li></ul></li>
+        <li><b>Scenarios:</b><ul>
+          <li>In either mode, pick a scenario to see the page as users would in different situations, for example when first visiting the page or when their free credit is running low.</li></ul></li></ul>` },
+  { title: 'What to Review', alt: 'Animation: clicking How it works in the upper right opens the How it works window', body: `<p>Everything on the Chat Payment &amp; Usage page is clickable &mdash; you are free to explore this page. Note that, for prototype purposes, the data is made up and nothing is saved.</p>
+      <p>As a part of your review, make sure to open the <b>How it works</b> modal in the upper right-hand corner of the screen. Areas highlighted in yellow within this modal require feedback from the research team in order to finalize content and approach.</p>
+      <p>For assistance, you can access a guided tour by selecting <b>Help / Support</b> in the side menu and choosing <b>Interactive Walkthrough</b>. Please reach out to Kate (karneson@illinois.edu) if you have any questions and to share your feedback on the prototype.</p>` },
+  { title: 'Sharing Feedback', alt: 'The Share feedback form, with feedback and optional name fields', body: `<p>Use the <b>Share feedback</b> button in the prototype settings bar to send your comments to Kate at any time while you review.</p>
+      <ul class="rv-list">
+        <li>Write your feedback and, if you like, add your name.</li>
+        <li>Each submission notes the mode, scenario, tab, and any open modal or walkthrough step you were looking at, plus the prototype version and your browser, so we can tell what your comment refers to.</li>
+        <li>You can send feedback as many times as you like.</li></ul>` }];
+function renderAbout() {
+  let root = document.getElementById('aboutRoot'); if (!root) { root = document.createElement('div'); root.id = 'aboutRoot'; document.body.appendChild(root); }
+  if (!(REVIEW && st.about)) { root.innerHTML = ''; return; }
+  const n = st.aboutPage || 0, pg = RV_PAGES[n], img = (window.RV_IMG || [])[n], last = n === RV_PAGES.length - 1;
+  root.innerHTML = `<div class="scrim rv-scrim"><div class="modal rv-about" role="dialog" aria-modal="true" aria-labelledby="rvh">
+    <div class="rv-head"><span class="rv-tag">About the prototype</span><button class="rv-x" data-about aria-label="Close">${icon('times', 16)}</button></div>
+    <h2 id="rvh">${pg.title}</h2>
+    <div class="m-body">${pg.body}</div>
+    <div class="rv-shot${n === 1 ? ' rv-barshot' : ''}">${img ? `<img src="${img}" alt="${pg.alt}">` : ''}</div>
+    <div class="rv-foot"><span class="rv-l">${n ? '<button class="rv-back" data-aboutpg="-1">Back</button>' : ''}</span>
+      <span class="rv-mid"><span class="rv-dots" aria-hidden="true">${RV_PAGES.map((_, k) => `<i class="${k === n ? 'on' : ''}"></i>`).join('')}</span><span class="rv-count">${n + 1} of ${RV_PAGES.length}</span></span>
+      <span class="rv-r">${last ? `<button class="rv-go" data-about>${st.aboutSeen ? 'Close' : 'Start exploring'}</button>` : '<button class="rv-go" data-aboutpg="1">Next</button>'}</span></div></div></div>`;
+}
+function fbModal() { const out = [];
+  if (st.tour != null) { const steps = tourSteps(); out.push(st.tour === -1 ? 'Interactive walkthrough (overview)' : `Interactive walkthrough, step ${st.tour + 1} of ${steps.length}${steps[st.tour] ? ': ' + steps[st.tour][1] : ''}`); }
+  const m = st.modal, k = m === 'del' ? st.del : st.keyForm && st.keyForm.prov;
+  if (m === 'key') out.push(st.replacing ? `Replace your ${PROVNAME[k]} API key` : 'Add your own API key');
+  else if (m === 'del') out.push(`Remove your ${PROVNAME[k]} API key`);
+  else if (m === 'buy') out.push('Buy credits');
+  else if (m === 'purchases') out.push('Purchase history');
+  else if (m === 'how') { const t = HOW.find(h => h[0] === st.howTab) || HOW[0]; out.push(`How it works (${t[1]})`); }
+  else if (m) out.push(m);
+  return out.length ? out.join(', ') : 'None'; }
+function browserName() { const u = navigator.userAgent, m = (re) => (u.match(re) || [])[1];
+  const b = m(/Edg\/(\d+)/) ? 'Edge ' + m(/Edg\/(\d+)/) : m(/Firefox\/(\d+)/) ? 'Firefox ' + m(/Firefox\/(\d+)/) : m(/Chrome\/(\d+)/) ? 'Chrome ' + m(/Chrome\/(\d+)/) : m(/Version\/(\d+).*Safari/) ? 'Safari ' + m(/Version\/(\d+).*Safari/) : 'Other browser';
+  const os = /iPhone|iPad/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Mac OS X/.test(u) ? 'macOS' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : '';
+  return b + (os ? ' on ' + os : ''); }
+function fbInfo() { const L = RV[rvStage()].list; return { mode: RV[rvStage()].tab, scenario: (L.find(x => x[0] === st.scen) || L[0])[1], tab: st.tabB === 'use' ? 'Usage' : 'Payment', modal: fbModal(), version: window.PROTO_VERSION || 'dev', browser: browserName() }; }
+function fbContext() { const i = fbInfo(); return `Mode: ${i.mode} | Scenario: ${i.scenario} | Tab: ${i.tab} | Modal: ${i.modal} | Version: ${i.version} | Browser: ${i.browser}`; }
+// Google Apps Script web app URL for the feedback sheet. Empty = mockup (nothing is sent).
+const FEEDBACK_URL = window.FEEDBACK_URL || '';
+function renderFeedback() {
+  let root = document.getElementById('fbRoot'); if (!root) { root = document.createElement('div'); root.id = 'fbRoot'; document.body.appendChild(root); }
+  const f = st.fb; if (!(REVIEW && f && f.open)) { root.innerHTML = ''; return; }
+  root.innerHTML = `<div class="scrim rv-scrim"><div class="modal rv-about rv-fb" role="dialog" aria-modal="true" aria-labelledby="fbh">
+    <div class="rv-head"><span class="rv-tag">${f.exit && !f.sent ? 'Before you go' : 'Prototype feedback'}</span><button class="rv-x" data-fbclose aria-label="Close">${icon('times', 16)}</button></div>
+    ${f.sent ? `<h2 id="fbh">Thanks${f.name ? ', ' + esc(f.name.split(' ')[0]) : ''}!</h2>
+      <div class="m-body">${FEEDBACK_URL ? '<p>Your feedback was sent to Kate. Thank you for taking the time.</p>' : '<p>Your feedback has been recorded for this mockup.</p><p class="rv-mock">Mockup only: the form isn\'t connected yet, so nothing was actually sent. Once it\'s connected, submissions will go to Kate by email.</p>'}</div>
+      <div class="rv-foot"><span class="rv-l"><button class="rv-back" data-fbagain>Send more feedback</button></span><span></span><span class="rv-r"><button class="rv-go" data-fbclose>Close</button></span></div>`
+    : `<h2 id="fbh">${f.exit ? 'Have a minute to share feedback?' : 'Share feedback'}</h2>${f.exit ? '<p class="rv-sub">You haven\'t shared feedback yet. A few sentences about what worked or what was confusing would help a lot.</p>' : ''}
+      <form class="rv-form" id="fbForm" novalidate>
+        <label for="fbText">Feedback</label><textarea id="fbText" class="rv-in" rows="6" placeholder="What worked, what was confusing, what's missing?">${esc(f.text || '')}</textarea>
+        <label for="fbName">Name <span>(optional)</span></label><input id="fbName" class="rv-in" autocomplete="name" value="${esc(f.name || '')}">
+        <p class="rv-ctx">${icon('info-circle', 14)}<span><b>Prototype information shared with your feedback:</b><br>${fbContext()}</span></p>
+        ${f.err ? `<p class="rv-err" role="alert">${f.err}</p>` : ''}
+        ${FEEDBACK_URL ? '' : '<p class="rv-mock">Mockup only: this form isn\'t connected yet.</p>'}
+        <div class="rv-foot"><span class="rv-l"><button type="button" class="rv-back" data-fbclose>Cancel</button></span><span></span><span class="rv-r"><button type="submit" class="rv-go" ${f.sending ? 'disabled' : ''}>${f.sending ? 'Sending…' : 'Send feedback'}</button></span></div>
+      </form>`}</div></div>`;
+}
+document.addEventListener('submit', e => { if (e.target.id !== 'fbForm') return; e.preventDefault();
+  const f = st.fb; f.name = document.getElementById('fbName').value.trim(); f.text = document.getElementById('fbText').value.trim();
+  f.err = !f.text ? 'Please add your feedback.' : '';
+  if (f.err) return renderFeedback();
+  if (!FEEDBACK_URL) { f.sent = true; st.fbSent = true; return renderFeedback(); }
+  f.sending = true; renderFeedback();
+  fetch(FEEDBACK_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ name: f.name, feedback: f.text, ...fbInfo() }) })
+    .then(() => { f.sent = true; st.fbSent = true; }).catch(() => { f.err = 'Your feedback couldn\'t be sent. Please try again, or email it to Kate (karneson@illinois.edu).'; })
+    .finally(() => { f.sending = false; renderFeedback(); }); });
+/* "Before you go": exit intent (pointer leaves through the top of the window) opens the form once; closing the tab asks the browser's standard leave prompt */
+const fbPending = () => REVIEW && st.aboutSeen && !st.fbSent;
+document.addEventListener('mouseout', e => { if (e.relatedTarget || e.clientY > 0 || !fbPending() || st.exitShown || (st.fb && st.fb.open) || st.about) return;
+  st.exitShown = true; st.fb = { ...(st.fb || {}), open: true, sent: false, err: '', exit: true }; render(); });
+addEventListener('beforeunload', e => { if (!fbPending()) return; e.preventDefault(); e.returnValue = ''; });
+function renderReviewBar() {
+  const L = RV[rvStage()].list, cur = L.find(x => x[0] === st.scen) || L[0];
+  document.getElementById('proto').innerHTML = `<div class="rv-row"><span class="lbl">Prototype settings</span>
+    <span class="rv-grp"><span class="rv-lbl" id="rvMode">Mode</span><span class="rv-seg" role="radiogroup" aria-labelledby="rvMode">${[1, 2].map(n => `<button role="radio" aria-checked="${rvStage() === n}" data-stage="${n}">${RV[n].tab}</button>`).join('')}</span></span>
+    <span class="rv-grp rv-grow"><label class="rv-lbl" for="rvScen">Scenario</label><select id="rvScen" data-act="scen">${L.map(([k, t]) => `<option value="${k}" ${k === cur[0] ? 'selected' : ''}>${t}</option>`).join('')}</select></span>
+    <button class="rv-fbbtn" data-fb>${icon('comment', 14)}Share feedback</button>
+    <button class="rv-info" data-about aria-label="About this prototype">${icon('info-circle', 16)}</button></div>`;
+}
+
+function restoreTour() { const v = st.preTour; if (!v) { st.tabB = 'pay'; st.open = null; requestAnimationFrame(() => scrollTo(0, 0)); return; } st.preTour = null; st.view = v.view; st.tabB = v.tabB; st.open = v.open; requestAnimationFrame(() => scrollTo(0, v.y)); }
+
+/* ---------- render ---------- */
+function renderProto() {
+  if (REVIEW) { renderReviewBar(); renderAbout(); renderFeedback(); return; }
+  document.getElementById('proto').innerHTML = `<span class="lbl">Prototype</span>
+    <select data-act="view" aria-label="Screen"><option value="page" ${st.view !== 'chat' ? 'selected' : ''}>Chat Payment &amp; Usage page</option><option value="chat" ${st.view === 'chat' ? 'selected' : ''}>Project chat (preview)</option></select>
+    <select data-act="scen" aria-label="User state">${Object.entries(SCEN).map(([k, s]) => `<option value="${k}" ${st.scen === k ? 'selected' : ''}>${s.label}</option>`).join('')}</select>
+    <label class="ptog"><span>Credit purchasing</span><button class="switch" role="switch" data-cc aria-checked="${st.cc}" aria-label="Credit purchasing"></button></label>`;
+}
+const DIRS = { A: 'A · One page', B: 'B · Two tabs' };
+function render() {
+  document.querySelector('.topbar > span').textContent = st.view === 'chat' ? 'PETase - Site directed evolution' : 'Chat Payment & Usage';
+  document.querySelectorAll('.side .nav.on').forEach(n => n.classList.toggle('dim', st.view === 'chat'));
+  const sh = document.querySelector('.shell'); sh.classList.toggle('chatview', st.view === 'chat');
+  if (st.view === 'chat') { if (st.prevCol == null) st.prevCol = sh.classList.contains('side-collapsed'); sh.classList.add('side-collapsed'); }
+  else if (st.prevCol != null) { sh.classList.toggle('side-collapsed', st.prevCol); st.prevCol = null; }
+  document.getElementById('helpRoot').innerHTML = helpMenu(); document.getElementById('helpBtn')?.setAttribute('aria-expanded', !!st.help);
+  if (st.view === 'chat') { document.getElementById('app').innerHTML = chatMock(); document.getElementById('modalRoot').innerHTML = modal(); renderProto(); renderTour(); return; }
+  document.getElementById('app').innerHTML = `<div class="pagehead"><div><h1>Chat Payment &amp; Usage</h1><p class="desc">Manage how you pay for project chats and track your usage.</p></div><span class="sp"></span><button class="btn tert sm" data-modal="how" data-tour="how">${icon('question-circle', 16)}How it works</button></div>
+    ${st.dir === 'A' ? dirA() : dirB()}`;
+  document.getElementById('modalRoot').innerHTML = modal();
+  document.getElementById('toastRoot').innerHTML = st.toast ? `<div class="toast" role="status">${st.toast}</div>` : '';
+  renderProto();
+  document.getElementById('helpRoot').innerHTML = helpMenu();
+  document.getElementById('helpBtn')?.setAttribute('aria-expanded', !!st.help);
+  renderTour();
+}
+let toastT; function toast(m) { st.toast = m; clearTimeout(toastT); toastT = setTimeout(() => { st.toast = null; render(); }, 2600); }
+function useKey(prov, v) { st.keys = { ...st.keys, [prov]: v.slice(-4) }; st.src = prov; st.keyForm.val = ''; }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,a,#scrim');
+  if (!t) { if ((st.help && !e.target.closest('.help-menu')) || st.menu || st.pddOpen || st.ppddOpen || (st.calOpen && !e.target.closest('.pcal-panel'))) { st.help = false; st.menu = null; st.pddOpen = false; st.ppddOpen = false; if (!e.target.closest('.pcal-panel')) st.calOpen = false; render(); } return; }
+  if (t.id === 'scrim' && e.target !== t) return;
+  if (t.id === 'sideTog') { const c = document.querySelector('.shell').classList.toggle('side-collapsed'); t.setAttribute('aria-expanded', !c); t.setAttribute('aria-label', c ? 'Expand navigation' : 'Collapse navigation'); t.innerHTML = icon(c ? 'angle-right' : 'angle-left', 14); try { localStorage.setItem('sideCollapsed', c ? '1' : '0'); } catch (e) {} if (st.tour != null) renderTour(); return; }
+  if (t.type === 'submit' && t.closest('#fbForm')) return;
+  const d = t.dataset;
+  if (d.view) { st.view = d.view; st.tabB = 'pay'; render(); scrollTo(0, 0); return; }
+  if ('cc' in d) { st.cc = !st.cc; setScen(st.scen); render(); return; }
+  if (d.stage) { st.cc = d.stage === '2'; const L = RV[rvStage()].list; setScen(L.some(x => x[0] === st.scen) ? st.scen : L[0][0]); render(); return; }
+  if ('fb' in d) { st.fb = { ...(st.fb || {}), open: true, sent: false, err: '', exit: false }; render(); setTimeout(() => document.getElementById('fbText')?.focus(), 0); return; }
+  if ('fbclose' in d) { const keep = st.fb && !st.fb.sent; st.fb = keep ? { ...st.fb, open: false, err: '' } : { open: false }; render(); return; }
+  if ('fbagain' in d) { st.fb = { open: true, name: st.fb.name }; render(); return; }
+  if ('about' in d) { st.about = !st.about; st.aboutPage = 0; if (!st.about && !st.aboutSeen) { st.aboutSeen = true; st.cc = false; setScen('first'); } render(); return; }
+  if (d.aboutpg) { st.aboutPage = Math.max(0, Math.min(RV_PAGES.length - 1, (st.aboutPage || 0) + +d.aboutpg)); render(); return; }
+  if (t.tagName === 'A') e.preventDefault();
+  if (d.toast) toast(d.toast);
+  if (t.id === 'scrim' || ('close' in d && !d.delkey)) { st.modal = null; st.pay = null; }
+  if (d.howtab) st.howTab = d.howtab;
+  if (d.modal) { st.modal = d.modal; if (d.modal === 'how') st.howTab = 'overview'; st.help = false; st.menu = null; if (d.modal === 'key') { st.replacing = 'replace' in d; st.keyForm.val = ''; st.keyForm.prov = d.prov || ['anthropic', 'openai'].find(p => !st.keys[p]) || 'anthropic'; } }
+  if (d.askdel) { st.del = d.askdel; st.modal = 'del'; st.menu = null; }
+  if (d.menu) st.menu = st.menu === d.menu ? null : d.menu; else if (!t.closest('.more-menu')) st.menu = null;
+  if ('pdd' in d) st.pddOpen = !st.pddOpen; else if (!t.closest('.pdd')) st.pddOpen = false;
+  if (d.period) { st.period = d.period; st.pddOpen = false; st.open = null; render(); document.querySelector('.pdd-btn')?.focus(); return; }
+  if ('calopen' in d) { if (st.calOpen) st.calOpen = false; else openCal(); render(); return; }
+  if (d.calnav) { let { y, m } = st.calM; m += +d.calnav; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } st.calM = { y, m }; render(); return; }
+  if (d.calday) { const i = +d.calday, s = st.calSel;
+    if (s.t != null || i < s.f) st.calSel = { f: i, t: null }; else { st.crange = { f: s.f, t: i }; st.calOpen = false; render(); document.querySelector('[data-calopen]')?.focus(); return; }
+    render(); return; }
+  if (!t.closest('.pcal')) st.calOpen = false;
+  if ('ppdd' in d) st.ppddOpen = !st.ppddOpen; else if (!t.closest('.pdd')) st.ppddOpen = false;
+  if (d.pper === 'custom' && st.pper !== 'custom') { const ds = U.filter(r => r.p === st.open).map(r => r.d); st.crange = { f: Math.min(...ds), t: Math.max(...ds) }; }
+  if (d.pper) { st.pper = d.pper; st.ppddOpen = false; if (d.pper === 'custom') openCal(); else st.calOpen = false; render(); document.querySelector('[data-ppdd]')?.focus(); return; }
+  if (d.idle) st.showIdle = d.idle === '1';
+  if ('clearq' in d) { st.q = ''; render(); document.getElementById('psearch').focus(); return; }
+  if ('help' in d) st.help = !st.help; else if (!t.closest('.help-menu')) st.help = false;
+  if ('helpclose' in d) st.help = false;
+  if (d.open) { st.open = st.open === +d.open ? null : +d.open; st.pper = 'all'; st.ppddOpen = false; st.calOpen = false; }
+  if (d.chart) st.showChart = d.chart === '1';
+  if (d.hint) st.hint = false;
+  if (d.tab) st.tabB = d.tab;
+  if (d.kprov) st.keyForm.prov = d.kprov;
+  if (d.choose) {
+    if (st.modal === 'pay') st.pay = d.choose;
+    else if (d.choose === 'credit') { if (st.src !== 'credit') { st.src = 'credit'; toast('Project chats now use your credits'); } }
+    else if (keyOf()) { if (st.src === 'credit') { st.src = keyOf().prov; toast(`Project chats now use your ${PROVNAME[keyOf().prov]} API key`); } }
+    else st.pay = 'key';
+  }
+  if ('savepay' in d && (st.pay ?? (st.src === 'credit' ? 'credit' : 'key')) === 'key' && !keyOf()) { const v = (document.getElementById('kval')?.value || '').trim(); if (v.length < 8) { toast('Paste your API key first'); return render(); } useKey(st.keyForm.prov, v); }
+  if ('savepay' in d) { const sel = st.pay ?? (st.src === 'credit' ? 'credit' : 'key'); st.src = sel === 'credit' ? 'credit' : keyOf().prov; st.modal = null; st.pay = null; toast(sel === 'credit' ? 'Project chats now use your credits' : `Project chats now use your ${PROVNAME[st.src]} API key`); }
+  if ('replacekey' in d) { st.keyForm.prov = keyOf().prov; st.keys = {}; if (st.src !== 'credit') st.src = 'credit'; st.pay = 'key'; }
+  if (d.src) { st.src = d.src; toast(d.src === 'credit' ? 'Project chats now use your credits' : `Project chats now use your ${PROVNAME[d.src]} API key`); }
+  if (d.delkey) { st.modal = null; delete st.keys[d.delkey]; if (st.fell === d.delkey) st.fell = null; if (st.src === d.delkey) { st.src = 'credit'; toast('Key removed. Project chats now use your credits'); } else toast(`${PROVNAME[d.delkey]} key removed`); }
+  if ('addkey' in d) { const v = document.getElementById('kval').value.trim(); if (!validKey(v)) return;
+    if (st.replacing) { st.keys[st.keyForm.prov] = v.slice(-4); if (st.fell === st.keyForm.prov) st.fell = null; st.keyForm.val = ''; st.modal = null; toast(`${PROVNAME[st.keyForm.prov]} key replaced`); }
+    else { useKey(st.keyForm.prov, v); st.modal = null; toast(`Saved. Project chats now use your ${PROVNAME[st.src]} API key`); } }
+  if (d.amt) st.buyAmt = +d.amt;
+  if (d.export === 'csv') toast('Downloads a CSV in the real app');
+  if (d.export === 'pdf') toast('Downloads a PDF in the real app');
+  if ('tourstart' in d) { st.preTour = { view: st.view, tabB: st.tabB, open: st.open, y: scrollY }; st.view = 'page'; st.modal = null; st.help = false; st.tourPrompt = false; st.tour = -1; st.open = null; st.menu = null; st.pddOpen = false; if (st.dir === 'B') st.tabB = 'pay'; }
+  if ('tourno' in d) st.tourPrompt = false;
+  if ('tourend' in d) { st.tour = null; restoreTour(); }
+  if ('intronoshow' in d) st.introNoShow = !st.introNoShow;
+  if (d.tourstep) { st.tour = Math.max(-1, st.tour + +d.tourstep); const steps = tourSteps(); if (st.tour >= steps.length) { st.tour = null; restoreTour(); } }
+  render();
+});
+document.addEventListener('change', e => { const a = e.target.dataset.act; if (!a) return;
+  if (a === 'period') st.period = e.target.value;
+  if (a === 'crf' || a === 'crt') { if (!e.target.value) return; const v = dayOf(e.target.value);
+    if (a === 'crf') st.crange.f = Math.min(v, st.crange.t); else st.crange.t = Math.max(v, st.crange.f);
+    render(); document.querySelector(`[data-act="${a}"]`)?.focus(); return; }
+  if (a === 'tf') { st.tf = e.target.value; st.period = 'all'; st.pper = 'all'; st.open = null; }
+  if (a === 'round') st.round = e.target.value === '1';
+  if (a === 'dir') { st.dir = e.target.value; st.modal = null; st.tour = null; st.open = null; }
+  if (a === 'scen') setScen(e.target.value);
+  if (a === 'view') { st.view = e.target.value; st.tour = null; }
+  render(); });
+document.addEventListener('focusout', e => { if (e.target.id === 'kval') { const er = document.getElementById('kerr'); if (er) er.hidden = !st.keyForm.val || validKey(st.keyForm.val); } });
+document.addEventListener('input', e => { if (e.target.id === 'kval') { st.keyForm.val = e.target.value; const ok = validKey(st.keyForm.val), btn = document.querySelector('[data-addkey]'); if (btn) btn.disabled = !ok; if (ok) { const er = document.getElementById('kerr'); if (er) er.hidden = true; } }
+  if (e.target.id === 'psearch') { const pos = e.target.selectionStart; st.q = e.target.value; st.open = null; render(); const el = document.getElementById('psearch'); el.focus(); el.setSelectionRange(pos, pos); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (st.calOpen) { st.calOpen = false; render(); document.querySelector('[data-calopen]')?.focus(); return; } if (st.ppddOpen) { st.ppddOpen = false; render(); document.querySelector('[data-ppdd]')?.focus(); return; } if (st.pddOpen) { st.pddOpen = false; render(); document.querySelector('.pdd-btn')?.focus(); return; } st.help = false; if (st.tour != null) st.tour = null; else { st.modal = null; st.pay = null; } render(); } });
+addEventListener('resize', () => { if (st.tour != null) renderTour(); });
+
+document.getElementById('side').innerHTML = `<div class="side-upper"><div class="logo"><span class="wordmark" role="img" aria-label="iCloudBiofoundry">iCloudBiofoundry</span><button class="sidetog" id="sideTog" aria-label="Collapse navigation" aria-expanded="true" aria-controls="side">${icon('angle-left', 14)}</button></div>
+  <div><div class="nav">${icon('home')}<span>Home</span></div><button class="nav navbtn on" data-view="page" title="Chat Payment &amp; Usage">${icon('wallet-nav')}<span>Chat Payment &amp; Usage</span></button><div class="nav">${icon('chart-bar')}<span>Monitoring Dashboard</span></div><div class="nav">${icon('plus')}<span>New Project</span></div><div class="nav">${icon('search', 18)}<span>Search Projects</span></div></div>
+  <div><div class="side-label"><div>Projects</div>${icon('plus', 14)}</div>${PROJECTS.map(p => `<div class="nav"><span>${p.name}</span></div>`).join('')}</div></div><button class="nav navbtn" id="helpBtn" data-help aria-haspopup="menu" aria-expanded="false">${icon('question-circle', 18)}<span>Help / Support</span></button>`;
+document.getElementById('acct').innerHTML = `<div class="bell">${icon('bell', 24)}<span class="badge">2</span></div><span>email@address.com</span>${icon('chevron-down', 20)}`;
+if (REVIEW) { st.cc = false; st.about = true; document.body.classList.add('review'); }
+setScen('credits'); render();
+try { if (localStorage.getItem('sideCollapsed') === '1') document.getElementById('sideTog').click(); } catch (e) {}
+
+</script>
+
+</body></html>
