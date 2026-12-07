@@ -1264,7 +1264,7 @@ const RV_PAGES = [
           <li>In either mode, pick a scenario to see the page as users would in different situations, for example when first visiting the page or when their free credit is running low.</li></ul></li></ul>` },
   { title: 'What to Review', alt: 'Animation: clicking How it works in the upper right opens the How it works window', body: `<p>Everything on the Chat Payment &amp; Usage page is clickable &mdash; you are free to explore this page. Note that, for prototype purposes, the data is made up and nothing is saved.</p>
       <p>As a part of your review, make sure to open the <b>How it works</b> modal in the upper right-hand corner of the screen. Areas highlighted in yellow within this modal require feedback from the research team in order to finalize content and approach.</p>
-      <p>For assistance, you can access a guided tour by selecting <b>Help / Support</b> in the side menu and choosing <b>Interactive Walkthrough</b>. Please reach out to Kate (karneson@illinois.edu) if you have any questions and to share your feedback on the prototype.</p>` },
+      <p>For assistance, you can access a guided tour by selecting <b>Help / Support</b> in the side menu and choosing <b>Interactive Walkthrough</b>. Please reach out to Kate (email or Slack) if you have any questions and to share your feedback on the prototype.</p>` },
   { title: 'Sharing Feedback', alt: 'The Share feedback form, with feedback and optional name fields', body: `<p>Use the <b>Share feedback</b> button in the prototype settings bar to send your comments to Kate at any time while you review.</p>
       <ul class="rv-list">
         <li>Write your feedback and, if you like, add your name.</li>
@@ -1326,7 +1326,7 @@ document.addEventListener('submit', e => { if (e.target.id !== 'fbForm') return;
   if (!FEEDBACK_URL) { f.sent = true; st.fbSent = true; return renderFeedback(); }
   f.sending = true; renderFeedback();
   fetch(FEEDBACK_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ name: f.name, feedback: f.text, ...fbInfo() }) })
-    .then(() => { f.sent = true; st.fbSent = true; }).catch(() => { f.err = 'Your feedback couldn\'t be sent. Please try again, or email it to Kate (karneson@illinois.edu).'; })
+    .then(() => { f.sent = true; st.fbSent = true; }).catch(() => { f.err = 'Your feedback couldn\'t be sent. Please try again, or send it to Kate by email or Slack.'; })
     .finally(() => { f.sending = false; renderFeedback(); }); });
 /* "Before you go": exit intent (pointer leaves through the top of the window) opens the form once; closing the tab asks the browser's standard leave prompt */
 const fbPending = () => REVIEW && st.aboutSeen && !st.fbSent;
